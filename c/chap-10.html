@@ -92,6 +92,8 @@ input[type=range]::-moz-range-thumb{width:42px;height:42px;border-radius:50%;bac
 @keyframes gro{0%{transform:scaleX(0)}}.page .dg rect:not([fill="#e9e9e9"]){transform-box:fill-box;transform-origin:left;animation:gro 1s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:.35s}
 @keyframes srl{0%{background-size:0 100%}}.page:not(.src) p b{background:linear-gradient(transparent 62%,#dcdcdc 62%,#dcdcdc 94%,transparent 94%) no-repeat;background-size:100% 100%;animation:srl .7s .5s ease-out backwards}
 @media(prefers-reduced-motion:reduce){.nt h2,.nt p,.page .dg rect,.page p b{animation:none!important}}
+
+.start p{text-shadow:0 0 6px #000,0 0 6px #000,0 0 14px #000,0 2px 3px #000!important}
 </style></head><body><div id="vp"><div id="stage"><canvas id="c"></canvas><div id="ui"></div><div id="fade"></div><button id="mute" aria-label="Son">🔊</button></div></div><div id="rot">Tournez votre téléphone à l'horizontale.</div><script>// ===== CORE =====
 const WW=1600,HH=900,MOB=Math.min(screen.width,screen.height)<700;
 let RS=MOB?1.2:Math.min(1.5,Math.max(1,window.devicePixelRatio||1)); // finesse du dessin, baissée d'elle-même si l'ordinateur peine
@@ -159,7 +161,7 @@ const FACE=['sweat','wavy','pale','excl','brow','big','happy','mO','mA','frown',
 function updA(p,dt){const tg=EMO[p.emo],fast=['anger','fear','surprise','terror','shock','rage'].includes(p.emo),Ks=fast?320:p.emo=='sad'?55:p.emo=='joy'?170:110,Ds=2*Math.sqrt(Ks)*(fast?.5:p.emo=='sad'?1.05:.62);
  for(const key in tg){if(FACE.includes(key)){p.cur[key]=tg[key];continue}const v=(p.vel[key]||0)+((tg[key]-(p.cur[key]||0))*Ks-(p.vel[key]||0)*Ds)*dt;p.vel[key]=v;p.cur[key]=(p.cur[key]||0)+v*dt}
  if(p.pop>=1)p.hyv=(p.hyv||0)+3;p.pop=Math.max(0,(p.pop||0)-dt*2.2);p.hu=(p.hu||0)+((p.hut||0)-(p.hu||0))*Math.min(1,dt*7*K_.speed);const d=p.tx-p.x;p.speed=0;const x0_=p.x;
- if(Math.abs(d)>2){const sp=p.walk||(p.emo=='sad'?90:p.emo=='joy'?150:120)*p.s/200;p.gs=Math.min(1,(p.gs||.35)+dt*3.4);const v=sp*p.gs*Math.min(1,.45+Math.abs(d)/90),o=Math.floor(p.ph/Math.PI);p.x+=Math.sign(d)*Math.min(Math.abs(d),v*dt);p.speed=v;p.dir=Math.sign(d);p.ph+=dt*(v/p.s)*13.6;if(Math.floor(p.ph/Math.PI)!=o)step(p)}else{p.ph*=.9;p.gs=0}
+ if(Math.abs(d)>2){const sp=p.walk||(p.emo=='sad'?90:p.emo=='joy'?150:120)*p.s/200;p.gs=Math.min(1,(p.gs||.35)+dt*3.4);const v=sp*p.gs*Math.min(1,.45+Math.abs(d)/50),o=Math.floor(p.ph/Math.PI);p.x+=Math.sign(d)*Math.min(Math.abs(d),v*dt);p.speed=v;p.dir=Math.sign(d);p.ph+=dt*(v/p.s)*13.6;if(Math.floor(p.ph/Math.PI)!=o)step(p)}else{p.ph*=.9;p.gs=0}
  spring(p,dt,Math.abs(p.x-x0_)/Math.max(dt,.001)/p.s);
  if(p.tgy!=null){const dy=p.tgy-p.gy;if(Math.abs(dy)>1)p.gy+=Math.sign(dy)*Math.min(Math.abs(dy),(p.walk||120)*dt*.7);}}
 // inertie : le corps se penche en marchant, le chapeau suit avec un temps de retard et rebondit
