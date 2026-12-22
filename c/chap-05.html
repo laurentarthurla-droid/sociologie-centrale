@@ -31,7 +31,7 @@ body.sm .bub{max-width:680px}
 .choose.night{bottom:22px}.night .opt{box-shadow:0 6px 0 #55555e,0 0 40px rgba(255,255,255,.12)}
 .start{inset:0;z-index:60;text-align:center;padding-top:150px;color:#fff}
 .start h1{font:500 148px/1 var(--se);margin:0;letter-spacing:-.01em;text-shadow:0 0 46px rgba(255,255,255,.55),0 4px 0 #0c0c0f}.start p{font:italic 500 calc(29px*var(--k)) var(--se);margin:22px 0 46px;text-shadow:0 2px 8px #000}.start p.k{font-size:calc(21px*var(--k));opacity:.8;margin-top:34px}
-.day{inset:0;background:#0c0c0f;color:#fff;z-index:70;text-align:center;padding-top:300px;box-sizing:border-box;transition:opacity .5s}.day.out{opacity:0}.day h2{font:500 92px/1.1 var(--se);margin:34px 0 8px}.day p{font:italic 500 calc(32px*var(--k)) var(--se);margin:0;color:#c9c9d0}
+.day{inset:0;background:#0c0c0f;color:#fff;z-index:70;text-align:center;padding-top:215px;box-sizing:border-box;transition:opacity .5s;isolation:isolate}.day.out{opacity:0}.day h2{font:500 92px/1.1 var(--se);margin:34px 0 8px}.day p{font:italic 500 calc(32px*var(--k)) var(--se);margin:0;color:#c9c9d0}
 .day i{display:block;width:92px;height:92px;border-radius:50%;margin:0 auto;background:#fff;box-shadow:0 0 70px rgba(255,255,255,.55)}.day.moon i{background:transparent;box-shadow:inset -24px -10px 0 #fff;filter:drop-shadow(0 0 22px rgba(255,255,255,.5));transform:rotate(-20deg)}
 .ptitle{left:50%;top:40px;transform:translateX(-50%);font:italic 500 calc(36px*var(--k)) var(--se);background:rgba(12,12,15,.86);color:#fff;border-radius:16px;padding:12px 34px;z-index:45;white-space:nowrap}
 .hit{cursor:pointer;border-radius:34px;z-index:35;border:4px solid transparent;box-sizing:border-box;transition:.12s}.hit:hover{border-color:#111;background:rgba(255,255,255,.35)}.hit kbd{position:absolute;left:50%;bottom:-54px;transform:translateX(-50%);font:600 calc(25px*var(--k)) var(--se);color:#111;background:#fff;border:2.5px solid #111;border-radius:12px;padding:3px 16px;white-space:nowrap}
@@ -51,6 +51,7 @@ body:after{z-index:5}
 
 #rot{display:none;position:fixed;inset:0;z-index:200;background:#0d0d10;color:#fff;font:600 22px/1.5 var(--se);align-items:center;justify-content:center;text-align:center;padding:30px}
 @media (orientation:portrait) and (max-width:700px){#rot{display:flex}}
+.start.out{pointer-events:none}
 </style></head><body><div id="vp"><div id="stage"><canvas id="c"></canvas><div id="ui"></div><div id="fade"></div><button id="mute" aria-label="Son">🔊</button></div></div><div id="rot">Tourne ton téléphone à l’horizontale.</div><script>// ===== CORE =====
 const VP=document.getElementById('vp'),WW=1600,HH=900,TOUCH=matchMedia("(pointer:coarse)").matches,RS=Math.max(1,Math.min(1.5,Math.min(VP.clientWidth/1600,VP.clientHeight/900)*(window.devicePixelRatio||1))),LR=TOUCH?1:Math.min(RS,1.25);
 const cv=document.getElementById('c'),ST=document.getElementById('stage'),UI=document.getElementById('ui'),FD=document.getElementById('fade');
@@ -341,9 +342,21 @@ function drawStone(){if(STONE.hide)return;const{x,y}=STONE,s=STONE.sink*13;g.fil
 const PRINTS=[];
 function drawPrints(){g.fillStyle='rgba(105,105,120,.42)';for(const p of PRINTS){g.beginPath();g.ellipse(p[0],p[1],p[2],p[2]*.42,0,0,7);g.fill()}}
 let SMK=Array.from({length:9},(_,i)=>i/9);
+// temps qu'il fait : ray = soleil rasant, fog = brume, storm = tempête, cl = ciel bas
+const WX={ray:0,fog:0,storm:0,cl:0};function wx(o){Object.assign(WX,{ray:0,fog:0,storm:0,cl:0},o)}
+const PUFF=pre(256,128,()=>{g.save();g.scale(1,.5);const q=g.createRadialGradient(128,128,0,128,128,128);q.addColorStop(0,'rgba(255,255,255,.8)');q.addColorStop(.5,'rgba(255,255,255,.33)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,256,256);g.restore()},1);
+const LCloud=()=>{SEED=19;for(let c=0;c<13;c++){const x=-260+c*165+srr(-40,40),y=srr(-70,60),w=srr(230,380);for(let k=0;k<11;k++){const X=x+srr(-.5,.5)*w,Y=y+srr(-30,34),r=w*srr(.13,.26),q=g.createRadialGradient(X-r*.2,Y-r*.35,r*.1,X,Y,r);q.addColorStop(0,'rgba(222,222,228,.95)');q.addColorStop(.7,'rgba(140,140,150,.75)');q.addColorStop(1,'rgba(120,120,130,0)');g.fillStyle=q;g.beginPath();g.arc(X,Y,r,0,7);g.fill()}for(let k=0;k<6;k++){const X=x+srr(-.45,.3)*w,Y=y+srr(0,50);ink(curve([X,Y],[X+30,Y+12],[X+srr(50,90),Y],8),2.4,'rgba(60,60,70,.45)',k)}}};
+function weatherBack(){if(WX.cl>0){g.globalAlpha=WX.cl;setP(.1);g.save();g.translate(Math.sin(T*.05)*60,0);g.drawImage(layer('cloud',LCloud),OX,OY,LW_,LH_);g.restore();setP(1);g.fillStyle=`rgba(70,70,84,${.2*WX.cl})`;g.fillRect(OX,OY,LW_,LH_);g.globalAlpha=1}
+ if(WX.ray>0){setP(1);g.save();g.globalCompositeOperation='multiply';// ombres longues des sapins, vers nous
+  for(const[x,h]of[[640,330],[735,250],[1290,360],[1385,440],[1480,330],[1575,500],[1690,420]]){const d=(x-1130)*.55,L=150+h*.35,w=h*.13;const q=g.createLinearGradient(0,650,0,650+L);q.addColorStop(0,`rgba(120,120,136,${.55*WX.ray})`);q.addColorStop(1,'rgba(190,190,202,0)');g.fillStyle=q;g.beginPath();g.moveTo(x-w*.35,652);const n=6;for(let i=1;i<=n;i++){const u=i/n;g.lineTo(x+d*u-w*(1.5-u*1.2),652+L*u-10);g.lineTo(x+d*u-w*(1-u*.9),652+L*u)}for(let i=n;i>=1;i--){const u=i/n;g.lineTo(x+d*u+w*(1-u*.9),652+L*u);g.lineTo(x+d*u+w*(1.5-u*1.2),652+L*u-10)}g.lineTo(x+w*.35,652);g.closePath();g.fill()}g.restore();
+  g.save();g.globalCompositeOperation='lighter';setP(.3);for(let i=0;i<9;i++){const a=.45+i*.27+Math.sin(T*.09+i)*.03,w=.035+.02*(i%3),q=g.createRadialGradient(1130,150,60,1130,150,1000);q.addColorStop(0,`rgba(255,255,255,${WX.ray*(.4+.1*Math.sin(T*.5+i*2))})`);q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.beginPath();g.moveTo(1130,150);g.lineTo(1130+Math.cos(a-w)*1000,150+Math.sin(a-w)*1000);g.lineTo(1130+Math.cos(a+w)*1000,150+Math.sin(a+w)*1000);g.fill()}g.restore();setP(1);
+  // éclats sur la neige
+  for(let i=0;i<34;i++){const t=Math.sin(T*2.1+i*1.7);if(t>.35)star(540+(i*173)%1050,676+(i*61)%190,(t-.3)*9,'#fff')}}}
+function weatherFront(dt){if(WX.fog>0){setP(1);for(let i=0;i<8;i++){const w=760+i%3*240,x=((T*(8+i%4*7)*(i%2?1:-1)+i*390)%2700+2700)%2700-600,y=600+(i*53)%230;g.globalAlpha=WX.fog*.55;g.drawImage(PUFF,x-w/2,y-w*.13,w,w*.26)}g.globalAlpha=1}
+ if(WX.storm>0){g.setTransform(RS,0,0,RS,0,0);g.strokeStyle='#fff';g.lineCap='round';for(let i=0;i<150;i++){const k=.5+(i%5)*.3,x=1750-((i*137+T*620*k)%1950),y=((i*83+T*250*k)%1000)-50;g.globalAlpha=WX.storm*(.45+.1*(i%4));g.lineWidth=1.4+k*1.7;g.beginPath();g.moveTo(x,y);g.lineTo(x+16*k,y-7*k);g.stroke()}g.globalAlpha=1}}
 function bgClear(){const dt=frame.dt||0;
  const paint=()=>{dl('sky',LSky,.06);dl('mount',LMount,.14);dl('far',LFar,.35);dl('mid',LMid,.75);dl('ground',LGround,1)},key=CAM.x+'|'+CAM.y+'|'+CAM.z;
- if(key==bgClear.k){if(bgClear.has!=key){if(!bgClear.c){bgClear.c=document.createElement('canvas');bgClear.c.width=cv.width;bgClear.c.height=cv.height}const o=g;g=bgClear.c.getContext('2d');paint();g=o;bgClear.has=key}g.setTransform(1,0,0,1,0,0);g.drawImage(bgClear.c,0,0)}else paint();bgClear.k=key;snowfall(0,dt,'#fff',.8);setP(1);
+ if(key==bgClear.k){if(bgClear.has!=key){if(!bgClear.c){bgClear.c=document.createElement('canvas');bgClear.c.width=cv.width;bgClear.c.height=cv.height}const o=g;g=bgClear.c.getContext('2d');paint();g=o;bgClear.has=key}g.setTransform(1,0,0,1,0,0);g.drawImage(bgClear.c,0,0)}else paint();bgClear.k=key;weatherBack();snowfall(0,dt,'#fff',.8);setP(1);
  for(const k of SMK){const u=(k+T*.05)%1,x=390+Math.sin(u*5+k*9)*14+u*70,y=200-u*230;g.fillStyle=`rgba(${DK>.4?'200,200,208':'150,150,160'},${.33*(1-u)})`;g.beginPath();g.arc(x,y,12+u*46,0,7);g.fill()}
  // fenêtre de la maison
  poly([[272,510],[272,626],[414,626],[414,510]],DK>.25?'#fff':'#d8d8dc');g.strokeStyle='#111';g.lineWidth=5;g.beginPath();g.moveTo(343,510);g.lineTo(343,626);g.moveTo(272,566);g.lineTo(414,566);g.stroke();
@@ -357,7 +370,7 @@ function drawSack(){if(!SACK.on)return;SACK.h+=(Math.min(1,SACK.n/12)-SACK.h)*.0
  const B=[[x-15,y-h],[x-w*.85,y-h*.62],[x-w,y-h*.2],[x-w*.8,y],[x,y+4],[x+w*.8,y],[x+w,y-h*.2],[x+w*.85,y-h*.6],[x+15,y-h]];poly(B,'#b9b9c1');poly([[x+15,y-h],[x+w*.85,y-h*.6],[x+w,y-h*.2],[x+w*.8,y],[x+w*.2,y+3],[x+w*.45,y-h*.4]],'#8d8d96');ink(B,6,'#111',2,0);for(const q of[-1,0,1])ink(curve([x+q*7,y-h+6],[x+q*w*.4,y-h*.55],[x+q*w*.5,y-h*.25],7),2.4,'#111',q+4);
  poly([[x-26,y-h-16],[x-14,y-h-2],[x+14,y-h-2],[x+26,y-h-16],[x+4,y-h-9]],'#dedee3');ink([[x-26,y-h-16],[x-14,y-h-2],[x+14,y-h-2],[x+26,y-h-16],[x+4,y-h-9],[x-26,y-h-16]],4,'#111',3,0);ink([[x-17,y-h],[x+17,y-h]],6,'#111',1,0);if(SACK.n>2){berry(x-w-12,y-3,7);berry(x-w-26,y+4,6)}}
 function extClear(dt){setP(1);drawSack();for(const b of BST)if(!b.hidden)beast(b);drawBerries();
- snowfall(1,dt);dl('fore',LFore,1.35);if(DK>0){setP(1.35);g.globalAlpha=Math.min(1,DK/.7);g.drawImage(foreN(),OX,OY,LW_,LH_);g.globalAlpha=1;g.setTransform(RS,0,0,RS,0,0);g.fillStyle=`rgba(8,8,14,${DK*.28})`;g.fillRect(0,0,WW,HH)}snowfall(2,dt,'#fff',.8)}
+ snowfall(1,dt);weatherFront(dt);dl('fore',LFore,1.35);if(DK>0){setP(1.35);g.globalAlpha=Math.min(1,DK/.7);g.drawImage(foreN(),OX,OY,LW_,LH_);g.globalAlpha=1;g.setTransform(RS,0,0,RS,0,0);g.fillStyle=`rgba(8,8,14,${DK*.28})`;g.fillRect(0,0,WW,HH)}snowfall(2,dt,'#fff',.8)}
 // ---- BÊTES
 let BST=[];
 function mkB(o){return Object.assign({i:Math.random()*9,x:1900,tx:1900,y:716,s:56,fat:1,dir:-1,k:'n',ph:0,act:null,at:0,mood:'wait',ear:0,look:null},o)}
@@ -549,7 +562,11 @@ function pickAt(title,list){return new Promise(res=>{const hs=[],tl=el('div','pt
  const kd=e=>{const n=+e.key;if(n>=1&&n<=list.length){e.preventDefault();e.stopImmediatePropagation();fin(list[n-1])}};addEventListener('keydown',kd,true);if(AUTO)setTimeout(()=>fin(pick(list)),AUTO=='shot'?900:200)})}
 function slide(q,max){return new Promise(res=>{const w=el('div','sld',`<div class="ct">${q}</div><div class="val">0</div><div class="row"><span>0</span><input type="range" min="0" max="${max}" step="1" value="0"><span>${max}</span></div>`),i=$('input',w),v=$('.val',w);i.oninput=()=>{v.textContent=i.value};
  const ok=mkb('Répondre','',()=>{removeEventListener('keydown',kd,true);w.remove();res(+i.value)});w.append(ok);UI.append(w);i.focus();const kd=e=>{if(e.key=='Enter'){e.preventDefault();e.stopImmediatePropagation();ok.click()}};addEventListener('keydown',kd,true);if(AUTO)setTimeout(()=>{i.value=Math.random()*max|0;ok.click()},AUTO=='shot'?1200:200)})}
-async function dayCard(a,b,moon){const c=el('div','day'+(moon?' moon':''),`<i></i><h2>${a}</h2><p>${b}</p>`);await fade(1,450);UI.innerHTML='';narEl=null;bub=null;UI.append(c);FD.style.opacity=0;if(moon)snd.low();else snd.bell();await sleep(1900);c.classList.add('out');await sleep(500);c.remove()}
+// carton de jour ou de nuit : une lisière de sapins sous la neige
+function DAYART(n){let o='',k=n?31:12;const R=()=>{k=(k*16807)%2147483647;return k/2147483647};if(n)for(let i=0;i<70;i++)o+=`<circle cx="${R()*1600|0}" cy="${R()*520|0}" r="${(.8+R()*1.6).toFixed(1)}" fill="#fff" opacity="${(.25+R()*.7).toFixed(2)}"/>`;else o+=`<radialGradient id="dg"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><circle cx="800" cy="346" r="620" fill="url(#dg)"/>`;
+ for(const[y,h,c,s,m]of[[770,120,'#25252c','#4a4a54',34],[820,190,'#17171c','#8d8d98',22],[880,270,'#060608','#e9e9ee',15]]){for(let i=0;i<m;i++){const x=(i+.5)*1600/m+(R()-.5)*50,H=h*(.65+R()*.6)*(1+Math.abs(x-800)/1500),w=H*.2;for(let t=0;t<5;t++){const Y=y-H+H*(t+1)/5,W=w*(.35+t*.2),T0=Y-H*.3;o+=`<path d="M${x|0} ${T0|0}L${x+W|0} ${Y|0}Q${x|0} ${Y-12|0} ${x-W|0} ${Y|0}Z" fill="${c}"/><path d="M${x|0} ${T0|0}L${x-W*.2|0} ${Y-H*.1|0}L${x-W*.95|0} ${Y-2|0}Z" fill="${s}"/>`}}o+=`<path d="M0 ${y}Q400 ${y-34} 800 ${y-4}T1600 ${y-14}V900H0Z" fill="${s}" opacity=".9"/>`}
+ return `<svg viewBox="0 0 1600 900" style="position:absolute;inset:0;width:100%;height:100%;z-index:-1">${o}</svg>`}
+async function dayCard(a,b,moon){const c=el('div','day'+(moon?' moon':''),`${DAYART(moon)}<i></i><h2>${a}</h2><p>${b}</p>`);await fade(1,450);UI.innerHTML='';narEl=null;bub=null;UI.append(c);FD.style.opacity=0;if(moon)snd.low();else snd.bell();await sleep(1900);c.classList.add('out');await sleep(500);c.remove()}
 let hudB=null;function hudBer(n){SACK.n=n;if(!hudB||!hudB.isConnected){hudB=el('div','hud');UI.append(hudB)}hudB.innerHTML=`<span>Le sac</span>${n?'<b></b>'.repeat(n):'<em>vide</em>'}`}
 const G=(t,o)=>say(GR,t,o);
 // ---------- personnages
@@ -566,7 +583,8 @@ function extTitle(dt){extClear(dt);setP(1);for(const f of TF){const x=f.x+Math.s
 function startScreen(){mkGR();SC.bg=bgTitle;SC.ext=extTitle;cam(800,470,1.04);const s=el('div','start',`<h1>Lucioles d’hiver</h1><p>un conte · environ 15 minutes</p>`);s.append(mkb('Écouter le conte','big',()=>{audioInit();wind();s.remove();run()}));s.append(el('p','k','souris, doigt ou clavier'));UI.append(s)}
 // ---------- déroulé
 const ACTS=[['pro',prologue],['d1',day1],['n1',()=>night(1)],['d2',day2],['n2',()=>night(2)],['d3',day3],['n3',()=>night(3)],['d4',day4],['n4',()=>night(4)],['rev',reveal],['fin',lastCord],['exp',explain]];
-async function run(){let i=0;const go=Q.get('go');if(go){i=ACTS.findIndex(a=>a[0]==go);seedState(go)}for(;i<ACTS.length;i++)await ACTS[i][1]()}
+let RUN=0; // un double appui sur le bouton de départ ne lance qu'une partie
+async function run(){if(RUN++)return;let i=0;const go=Q.get('go');if(go){i=ACTS.findIndex(a=>a[0]==go);seedState(go)}for(;i<ACTS.length;i++)await ACTS[i][1]()}
 function seedState(go){if(!GR)mkGR();if(go!='pro')mkME('straw','#e8a81c',590,742,150);if(go=='pro'||go=='d1')return;B1=mkB({k:'n',hat:'#d64545',name:'Suie'});B2=mkB({k:'b',hat:'#2aa3c9',name:'Plume',i:4});if(go=='n1'||go=='d2')return;D.fav=B1;D.lean=B2;B1.fat=1.12;B2.fat=.86;D.rit='spin';
  const f=(n,k,rw)=>{for(let i=1;i<=k;i++)D.ev.push({n,t:i*1300,r:rw.includes(i)})};f(1,4,[1,2,3,4]);const N={n2:4,d3:8,n3:8,d4:11,n4:11,rev:11,fin:11,exp:11}[go]||0;if(N>=8)f(2,11,[2,5,9,11]);if(N>=11)f(3,17,[4,11,17]);D.c=N;JAR=Array.from({length:N},(_,i)=>newF(i));stitches=D.ev.length;if(['rev','fin','exp'].includes(go)){f(4,38,[]);stitches+=38;D.gave=1;D.pred=0;D.est=20}}
 async function prologue(){await fade(1,600);UI.innerHTML='';mkME('straw','#e8a81c',2600,742,150);GR.off=1;SC.actors=[];BST=[];SC.bg=()=>{DK=.5;SHUT=1;shutT=1;bgClear()};SC.ext=extClear;SC.upd=null;cam(980,445,1.02);await fade(0,1400);cam(420,520,1.75,16000);
@@ -577,7 +595,7 @@ async function prologue(){await fade(1,600);UI.innerHTML='';mkME('straw','#e8a81
 // ---------- JOUR 1
 const GEST=[{k:'look',t:'regarde la forêt',x:1330},{k:'dig',t:'gratte la neige',x:1300},{k:'sniff',t:'renifle la pierre',x:1140},{k:'hop',t:'touche la pierre',x:1125},{k:'press',t:'appuie sur la pierre',x:1112}];
 async function give(b){await toss(ME,b);b.act=null;b.mood='joy';snd.eat();bdo(b,'eat');await sleep(850)}
-async function day1(){await dayCard('Premier jour','Le sac est plein.');SACK.n=12;SACK.h=1;await cut(()=>{setDay();DK=0;ME.x=300;ME.tx=590;PRINTS.length=0;cam(560,560,1.25)},500);
+async function day1(){await dayCard('Premier jour','Le sac est plein.');SACK.n=12;SACK.h=1;await cut(()=>{setDay();wx({ray:1});DK=0;ME.x=300;ME.tx=590;PRINTS.length=0;cam(560,560,1.25)},500);
  await G(`Te voilà. Tu as grandi, ou c'est mon tricot qui rétrécit.`);await G(`Écoute... Tu entends gratter, sous les sapins ?`);
  B1=mkB({k:'n',s:50,x:1850,name:'Suie',pr:1});BST=[B1];B1.look=600;cam(1080,560,1.22,2200);await bgo(B1,1330,-1);bdo(B1,'shake');await sleep(700);
  await G(`Une petite bête. Ça a faim, et ça a peur.`);cam(745,560,1.06,1500);
@@ -626,16 +644,16 @@ async function pressDay(bud,seqN){let left=bud,fav=seqN==2?4:3,nL=0;const total=
   b.tx=b.x+90;await sleep(260)}
  hudB.remove();return left}
 async function day2(){await dayCard('Deuxième jour','Le sac a baissé.');SACK.n=7;B2=mkB({k:'b',hat:'#2aa3c9',name:'Plume',s:54,i:4,x:1950,pr:1});B1=B1||mkB({hat:'#d64545'});Object.assign(B1,{s:54,x:1230,tx:1230,mood:'wait',y:716,pr:0});B2.y=724;
- await cut(()=>{setDay();BST=[B1,B2];cam(790,560,1.06)},500);await bgo(B2,1400,-1);await G(`Une deuxième. Elle a regardé l'autre faire, elle sait déjà.`,{});
+ await cut(()=>{wx({cl:.55,fog:.35});setDay();BST=[B1,B2];cam(790,560,1.06)},500);await bgo(B2,1400,-1);await G(`Une deuxième. Elle a regardé l'autre faire, elle sait déjà.`,{});
  await G(`Sept baies par jour, pas une de plus. Et elles sont deux.`);await G(`Alors promets à l'une qu'elle aura toujours la sienne. L'autre prendra ce qui reste.`);
  cam(1130,590,1.35,900);await sleep(950);const L=[B1,B2].map(b=>{const[x,y]=W2S(b.x,b.y);return{o:b,x,hw:92,top:y-205,hh:220,label:b.name}});const p=await pickAt('À laquelle promets-tu ?',L);D.fav=p.o;D.lean=p.o===B1?B2:B1;D.fav.mood='joy';bdo(D.fav,'hop');await sleep(900);cam(790,560,1.06,900);
  await G(`${D.fav.name}, donc. À elle, une baie à chaque fois. À ${D.lean.name}, trois dans la journée. Tu choisiras quand.`);
  await pressDay(3,2);await G(`La nuit tombe. Rentre.`)}
-async function day3(){await dayCard('Troisième jour','Le sac est léger.');SACK.n=5;for(const b of[D.fav,D.lean])Object.assign(b,{act:null,ar:null,mood:'wait',pr:0});D.fav.x=D.fav.tx=1240;D.lean.x=D.lean.tx=1360;D.fav.y=716;D.lean.y=722;D.fav.s=60;await cut(()=>{setDay(.1);BST=[D.fav,D.lean];cam(790,560,1.06)},500);
+async function day3(){await dayCard('Troisième jour','Le sac est léger.');SACK.n=5;for(const b of[D.fav,D.lean])Object.assign(b,{act:null,ar:null,mood:'wait',pr:0});D.fav.x=D.fav.tx=1240;D.lean.x=D.lean.tx=1360;D.fav.y=716;D.lean.y=722;D.fav.s=60;await cut(()=>{setDay(.1);wx({cl:1,fog:.5,storm:.25});BST=[D.fav,D.lean];cam(790,560,1.06)},500);
  await G(`Cinq baies. Trois sont promises. Il en reste deux pour ${D.lean.name}.`);await pressDay(2,3);
  if(D.rit){const t=RIT.find(q=>q[0]==D.rit)[1];cam(1150,600,1.4,900);D.lean.tx=1150;await sleep(700);await bdo(D.lean,D.rit);await G(`Tu as vu ? Elle ${t} avant d'appuyer. Qui lui a demandé ?`);await G(`Un jour, une baie est tombée juste après. Depuis, elle croit que c'est ça.`)}else await G(`La nuit tombe. Rentre.`)}
 // ---------- JOUR 4
-async function day4(){await dayCard('Quatrième jour','Le sac est vide.');SACK.n=0;const F=D.fav,L=D.lean;for(const b of[F,L])Object.assign(b,{act:null,ar:null,mood:'wait'});F.x=F.tx=1120;L.x=L.tx=1330;F.y=716;L.y=722;F.pr=L.pr=1;await cut(()=>{setDay(.06);BST=[F,L];cam(790,560,1.06)},500);
+async function day4(){await dayCard('Quatrième jour','Le sac est vide.');SACK.n=0;const F=D.fav,L=D.lean;for(const b of[F,L])Object.assign(b,{act:null,ar:null,mood:'wait'});F.x=F.tx=1120;L.x=L.tx=1330;F.y=716;L.y=722;F.pr=L.pr=1;await cut(()=>{setDay(.06);wx({cl:.8,storm:.8,fog:.3});BST=[F,L];cam(790,560,1.06)},500);
  await G(`Plus une baie. C'est comme ça, l'hiver. Elles ne le savent pas encore.`);
  D.pred=await ask(`Laquelle appuiera le plus longtemps ?`,[{h:F.name,sub:'elle a toujours eu sa baie'},{h:L.name,sub:'elle a rarement eu la sienne'}],{c:'low'});
  cam(1120,585,1.32,1200);const bc=el('div','cnt','');UI.append(bc);const cc=(a,b)=>bc.innerHTML=`<span>${F.name} <b>${a}</b></span><span>${L.name} <b>${b}</b></span>`;let l=0;cc(0,0);
@@ -678,7 +696,7 @@ async function reveal(){const n4=D.ev.filter(e=>e.n==4).length,L=D.lean,F=D.fav;
  await draw_(4);await nar(n4?`Quatrième nuit. Aucune luciole. ${n4} fois.${D.est!=null&&n4>2?` Tu pensais : ${D.est}.`:''}`:`Quatrième nuit. Le cordon n'a pas bougé.`,{c:'bot'});
  const w=G0.x1-60,z=Math.min(1,1500/(w+160));await cam(120+w/2,450+0,z,2200);await sleep(900);await nar(n4>2?`Je t'avais dit d'aller dormir. Je t'avais dit que le bocal ne servait à rien.`:`Je t'avais dit que le bocal ne servait à rien. Tu m'as presque écoutée.`,{c:'bot'});
  // les deux gestes
- if(n4>2){await cut(()=>{SC.bg=bgClear;SC.ext=extClear;DK=.5;SHUT=0;shutT=0;Object.assign(L,{x:1112,tx:1112,y:716,dir:-1,mood:'sad',act:null,ar:null,hidden:0});BST=[L];SACK.on=0;SC.actors=[];GR.off=1;cam(740,560,1.12)},700);
+ if(n4>2){await cut(()=>{wx({fog:.6});SC.bg=bgClear;SC.ext=extClear;DK=.5;SHUT=0;shutT=0;Object.assign(L,{x:1112,tx:1112,y:716,dir:-1,mood:'sad',act:null,ar:null,hidden:0});BST=[L];SACK.on=0;SC.actors=[];GR.off=1;cam(740,560,1.12)},700);
   let on=1;SC.upd=dt=>{STONE.sink=Math.max(0,STONE.sink-dt*3)};const beat=(async()=>{while(on){bdo(L,'press');await sleep(380);shutT=1;snd.shut();await sleep(560);shutT=0;await sleep(420)}})();await sleep(2600);await nar(`Elle, à la pierre.`,{c:'bot'});await nar(`Toi, au volet.`,{c:'bot'});on=0;await beat}
  await cut(()=>{setNight(5);ROCK=0;LAMP=.2;FIRE=.35;roT=1;RO=1;DAWN=.9;cam(1130,610,1.5)},600);
  await G(`Les lucioles n'aiment pas l'hiver. Il n'en vient jamais, ici.`);LAST=null;for(let i=0;i<=10;i++){pouch=i/10;await sleep(25)}snd.paper();await sleep(500);
