@@ -74,6 +74,9 @@ button{font-family:inherit;color:#111}
 .start.tt{height:210px;background:linear-gradient(transparent,rgba(0,0,0,.72) 60%)}
 .ttl{right:120px;top:64px;text-align:right;font:900 92px/.98 Georgia,serif;letter-spacing:-.01em;color:#111;transition:opacity .5s;z-index:60}.ttl.out{opacity:0}
 .choose.side{left:1451px;bottom:auto;top:590px;width:250px}.side .copts{flex-direction:column;gap:26px}.side .opt{padding:22px 10px;font-size:27px}.choose.side{animation:none}
+/* confort téléphone */
+.mob .bub .nm{font-size:20px}.mob #mute,.mob #menuB,.mob .menub{font-size:28px;padding:7px 15px}.mob .opt kbd{display:none}
+
 </style></head><body><div id="vp"><div id="stage"><canvas id="c"></canvas><div id="ui"></div><div id="fade"></div><button id="mute" aria-label="Son">🔊</button></div></div><div id="rot">Tournez votre téléphone à l'horizontale.</div><script>// ===== CORE =====
 const WW=1600,HH=900,MOB=Math.min(screen.width,screen.height)<700;
 let RS=MOB?1.2:Math.min(1.5,Math.max(1,window.devicePixelRatio||1)); // finesse du dessin, baissée d'elle-même si l'ordinateur peine
@@ -156,7 +159,7 @@ async function say(a,text,o={}){if(bub)bub.remove();const b=el('div','bub');cons
  await new Promise(r=>{b.classList.add('rdy');tapRes.push(r)});b.remove();if(bub==b)bub=null}
 function quip(a,text,ms=2400){const b=el('div','bub q',`<span class="tx">${text}</span>`);place(b,a);UI.append(b);setTimeout(()=>b.remove(),ms/K_.speed);return b}
 function banner(who,text,ms=3200,col='#111'){const b=el('div','ban',`<b style="color:${col}">${who}</b> ${text}`);UI.append(b);setTimeout(()=>b.classList.add('out'),(ms-300)/K_.speed);setTimeout(()=>b.remove(),ms/K_.speed)}
-function choose(title,opts,o={}){return new Promise(res=>{const w=el('div','choose'+(o.cls?' '+o.cls:''));if(title)w.append(el('div','ct',title));const r=el('div','copts');opts.forEach((p,i)=>{const b=el('button','opt',typeof p=='string'?p:p.h);if(p.sub)b.append(el('small','',p.sub));b.onclick=()=>{snd.click();w.remove();res(i)};r.append(b)});w.append(r);UI.append(w)})}
+function choose(title,opts,o={}){return new Promise(res=>{const w=el('div','choose'+(o.cls?' '+o.cls:''));if(title)w.append(el('div','ct',title));const r=el('div','copts');opts.forEach((p,i)=>{const b=el('button','opt',typeof p=='string'?p:p.h);if(p.h&&p.sub)b.append(el('small','',p.sub));b.onclick=()=>{snd.click();w.remove();res(i)};r.append(b)});w.append(r);UI.append(w)})}
 function btn(txt,fn,css){const b=el('button','opt big',txt);if(css)b.style.cssText=css;b.onclick=()=>{snd.click();fn(b)};return b}
 // ---- dessin utilitaire
 const jit=(x,y)=>Math.sin(x*12.989+y*78.233)*1.4;

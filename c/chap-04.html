@@ -61,6 +61,9 @@ button{font-family:inherit;color:#111}
 .dg{width:100%;margin-top:22px}.dg text{font:600 21px system-ui}
 .endb{left:0;right:0;bottom:36px;display:flex;gap:22px;justify-content:center;z-index:50}
 .mob .page p{font-size:31px;line-height:1.42}.mob .page.src p{font-size:23px}.mob .page{width:1060px;top:20px}.mob .bub{font-size:32px;max-width:640px}.mob .bub.q{font-size:29px}.mob .nar{font-size:33px}.mob .zb{font-size:22px}
+/* confort téléphone */
+.mob .bub .nm{font-size:20px}.mob #mute,.mob #menuB,.mob .menub{font-size:28px;padding:7px 15px}.mob .opt kbd{display:none}
+.mob .strip .at span{font-size:18px;padding:2px 5px}.mob .hudT small{font-size:23px}.mob .ph0{font-size:24px}.mob .ph0 small,.mob .ph0 span{font-size:21px}.mob .lite{font-size:25px;margin-top:10px}.mob .opt small{font-size:23px}.mob .book small{font-size:19px;letter-spacing:.06em}.mob .book p{font-size:29px}.mob .card4 small{font-size:22px}.mob .rule small{font-size:20px}.mob .hit kbd{font-size:28px}
 </style></head><body><div id="vp"><div id="stage"><canvas id="c"></canvas><div id="ui"></div><div id="fade"></div><button id="mute" aria-label="Son">🔊</button></div></div><div id="rot">Tournez votre téléphone à l'horizontale.</div><script>// ===== CORE =====
 const WW=1600,HH=900,MOB=Math.min(screen.width,screen.height)<700;
 let RS=MOB?1.2:Math.min(1.5,Math.max(1,window.devicePixelRatio||1)); // finesse du dessin, baissée d'elle-même si l'ordinateur peine
@@ -143,7 +146,7 @@ async function say(a,text,o={}){if(bub)bub.remove();const b=el('div','bub');cons
  await new Promise(r=>{b.classList.add('rdy');tapRes.push(r)});b.remove();if(bub==b)bub=null}
 function quip(a,text,ms=2400){const b=el('div','bub q',`<span class="tx">${text}</span>`);place(b,a);UI.append(b);setTimeout(()=>b.remove(),ms/K_.speed);return b}
 function banner(who,text,ms=3200,col='#111'){const b=el('div','ban',`<b style="color:${col}">${who}</b> ${text}`);UI.append(b);setTimeout(()=>b.classList.add('out'),(ms-300)/K_.speed);setTimeout(()=>b.remove(),ms/K_.speed)}
-function choose(title,opts,o={}){return new Promise(res=>{const w=el('div','choose'+(o.cls?' '+o.cls:''));if(title)w.append(el('div','ct',title));const r=el('div','copts');opts.forEach((p,i)=>{const b=el('button','opt',typeof p=='string'?p:p.h);if(p.sub)b.append(el('small','',p.sub));b.onclick=()=>{snd.click();w.remove();res(i)};r.append(b)});w.append(r);UI.append(w)})}
+function choose(title,opts,o={}){return new Promise(res=>{const w=el('div','choose'+(o.cls?' '+o.cls:''));if(title)w.append(el('div','ct',title));const r=el('div','copts');opts.forEach((p,i)=>{const b=el('button','opt',typeof p=='string'?p:p.h);if(p.h&&p.sub)b.append(el('small','',p.sub));b.onclick=()=>{snd.click();w.remove();res(i)};r.append(b)});w.append(r);UI.append(w)})}
 function btn(txt,fn,css){const b=el('button','opt big',txt);if(css)b.style.cssText=css;b.onclick=()=>{snd.click();fn(b)};return b}
 // ---- dessin utilitaire
 const jit=(x,y)=>Math.sin(x*12.989+y*78.233)*1.4;
@@ -527,7 +530,7 @@ function narOff(){if(narEl){narEl.remove();narEl=null}}
 async function flo(t,e){if(e)emo(FLO,e);await say(FLO,t);emo(FLO,'content')}
 function ask(title,opts,cls){return new Promise(res=>{const w=el('div','choose '+(cls||''));if(title)w.append(el('div','ct',title));const r=el('div','copts');
  const fin=i=>{removeEventListener('keydown',kd,true);w.remove();res(i)};
- opts.forEach((p,i)=>{const b=el('button','opt',`${p.cv?'':`<kbd>${i+1}</kbd>`}${p.h||''}${p.sub?`<small>${p.sub}</small>`:''}`);if(p.cv)b.prepend(p.cv);if(p.dis)b.disabled=true;else b.onclick=()=>{snd.click();fin(i)};r.append(b)});
+ opts.forEach((p,i)=>{const b=el('button','opt',`${p.cv?'':`<kbd>${i+1}</kbd>`}${p.h||''}${p.h&&p.sub?`<small>${p.sub}</small>`:''}`);if(p.cv)b.prepend(p.cv);if(p.dis)b.disabled=true;else b.onclick=()=>{snd.click();fin(i)};r.append(b)});
  w.append(r);UI.append(w);const kd=e=>{const n=+e.key;if(n>=1&&n<=opts.length&&!opts[n-1].dis){e.preventDefault();e.stopImmediatePropagation();snd.click();fin(n-1)}};addEventListener('keydown',kd,true);
  if(AUTO)setTimeout(()=>{const ok=opts.map((p,i)=>p.dis?-1:i).filter(i=>i>=0);fin(pick(ok))},300)})}
 async function arrive(...L){for(let k=0;k<200&&L.some(a=>!a.hidden&&Math.abs(a.x-a.tx)>6);k++)await new Promise(r=>setTimeout(r,40))}
