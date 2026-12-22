@@ -161,7 +161,7 @@ button{font-family:inherit}
 .sld{position:absolute;left:50%;top:280px;transform:translateX(-50%);width:900px;background:#fff;border:3px solid #111;border-radius:16px;padding:22px 30px;box-shadow:6px 6px 0 #111;z-index:50;text-align:center}
 .sld .ct{font:600 27px/1.35 system-ui;margin-bottom:18px}.sld .row{display:flex;align-items:center;gap:16px;font:600 22px system-ui}.sld input{flex:1;accent-color:#111;height:30px}
 .sld .val{font:900 44px system-ui;margin:10px 0}.sld .opt{position:static}
-</style></head><body><div id="stage"><canvas id="c"></canvas><div id="ui"></div><div id="fade"></div><button id="mute">🔊</button></div><script>// ===== CORE =====
+</style></head><body><div id="vp" style="position:fixed;inset:0;overflow:hidden;contain:strict"><div id="stage"><canvas id="c"></canvas><div id="ui"></div><div id="fade"></div><button id="mute">🔊</button></div></div><script>// ===== CORE =====
 const WW=1600,HH=900,RS=Math.min(2,Math.max(1,window.devicePixelRatio||1));
 const cv=document.getElementById('c'),ST=document.getElementById('stage'),UI=document.getElementById('ui'),FD=document.getElementById('fade');
 cv.width=WW*RS;cv.height=HH*RS;let g=cv.getContext('2d');
@@ -169,7 +169,7 @@ let T=0,mx=-1e4,my=0,scl=1;
 const K_={speed:1,muted:false};
 const $=(s,r=document)=>r.querySelector(s),el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-function fit(){scl=Math.min(innerWidth/WW,innerHeight/HH);ST.style.transform=`translate(-50%,-50%) scale(${scl})`}
+function fit(){scl=Math.min(document.getElementById('vp').clientWidth/WW,document.getElementById('vp').clientHeight/HH);ST.style.transform=`translate(-50%,-50%) scale(${scl})`}
 addEventListener('resize',fit);fit();
 addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();mx=(e.clientX-r.left)/scl;my=(e.clientY-r.top)/scl});
 const sleep=ms=>new Promise(r=>setTimeout(r,ms/K_.speed));
