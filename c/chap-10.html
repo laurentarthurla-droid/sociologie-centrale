@@ -94,6 +94,19 @@ input[type=range]::-moz-range-thumb{width:42px;height:42px;border-radius:50%;bac
 @media(prefers-reduced-motion:reduce){.nt h2,.nt p,.page .dg rect,.page p b{animation:none!important}}
 
 .start p{text-shadow:0 0 6px #000,0 0 6px #000,0 0 14px #000,0 2px 3px #000!important}
+
+/* la feuille au centre de l'image, puis les mots qui tombent */
+.veil{inset:0;background:radial-gradient(circle at 50% 38%,rgba(0,0,0,.12) 20%,rgba(0,0,0,.72) 75%);z-index:44;animation:vli .6s;transition:opacity .4s}.veil.gone,.charte.gone{opacity:0}@keyframes vli{from{opacity:0}}
+.charte.gone{transition:opacity .4s}.wl{display:inline-block}.charte h3{white-space:nowrap}
+.charte.fall .wl{animation:wlf 1.25s cubic-bezier(.5,0,.9,.6) var(--d) forwards}@keyframes wlf{12%{transform:translateY(-10px) rotate(0)}100%{transform:translate(var(--x),900px) rotate(var(--r));opacity:.9}}
+.charte small.lup{display:inline-block;font-size:30px!important;font-weight:700;color:#111;background:linear-gradient(transparent 60%,#cfcfcf 60%,#cfcfcf 94%,transparent 94%) no-repeat;animation:srl .7s ease-out backwards,lup .5s cubic-bezier(.2,1.5,.5,1) backwards;white-space:nowrap;margin:0 -50px}@keyframes lup{from{transform:scale(.55)}}
+/* onze cartes : elles sortent des fenêtres */
+.mg{padding-top:0;left:20px;gap:10px 14px}.mc{width:280px;padding:5px 5px 2px;animation:mcf .75s cubic-bezier(.2,.9,.3,1) backwards}.mc canvas{width:262px!important;height:194px!important}@keyframes mcf{0%{transform:translate(var(--fx),var(--fy)) scale(.08) rotate(var(--r))}70%{transform:translate(0,-8px) scale(1.04)}100%{transform:none}}
+.mob .mc canvas{height:188px!important}.mgc{text-shadow:0 0 8px #000,0 0 14px #000,0 2px 3px #000}.m1.all{top:60px;animation:bbi5 .45s cubic-bezier(.2,1.5,.5,1)}@keyframes bbi5{from{transform:translateX(-50%) scale(.55)}}
+.mob .motc{max-width:560px;box-sizing:border-box}
+.nt h2,.nt p{text-shadow:0 0 10px #101010,0 3px 14px #000}
+.mg{top:84px}.mc{width:296px}.mc canvas{width:278px!important;height:206px!important}.mob .mc canvas{height:200px!important}.mgc{bottom:44px}
+.mob .gau b{font-size:24px;line-height:18px}
 </style></head><body><div id="vp"><div id="stage"><canvas id="c"></canvas><div id="ui"></div><div id="fade"></div><button id="mute" aria-label="Son">🔊</button></div></div><div id="rot">Tournez votre téléphone à l'horizontale.</div><script>// ===== CORE =====
 const WW=1600,HH=900,MOB=Math.min(screen.width,screen.height)<700;
 let RS=MOB?1.2:Math.min(1.5,Math.max(1,window.devicePixelRatio||1)); // finesse du dessin, baissée d'elle-même si l'ordinateur peine
@@ -456,9 +469,9 @@ function bell(x,y,a){g.save();g.translate(x,y);g.rotate(a);pl([[-9,6],[-24,50],[
 function dapple(x0,y0,w,h,n,al,sd=3){g.save();g.beginPath();g.rect(x0,y0,w,h);g.clip();g.fillStyle=`rgba(0,0,0,${al})`;g.beginPath();for(let i=0;i<n;i++){const a=(i*137.5+sd*40)%360/57.3,r=Math.sqrt(i/n),X=x0+w*.5+Math.cos(a)*r*w*.62+Math.sin(T*.8+i)*5,Y=y0+h*.35+Math.sin(a)*r*h*.62+Math.cos(T*.7+i*1.3)*4,s=8+(i*7)%13;g.moveTo(X+s,Y);g.ellipse(X,Y,s,s*.5,i+Math.sin(T+i)*.12,0,7)}g.fill();g.restore()}
 // SC.dusk : 0 = soleil franc, 1 = l'ombre a tout mangé
 function bgWall(){par(1);blit(mWall());bell(1484,226,Math.sin(T*6)*(SC.ring||0));
- dapple(1130,150,520,380,150,.2);wallShades(SC.actors.filter(a=>a.sit),MY,1.12,.62*(1-(SC.dusk||0)*.75));
- const d=SC.dusk||0;if(d>0){const y=MY-d*(MY-90);g.fillStyle=grad(0,y-26,0,y+22,[0,'rgba(0,0,0,0)'],[1,`rgba(0,0,0,.5)`]);g.fillRect(-200,y-26,2000,48);rc(-200,y+22,2000,1000,'rgba(0,0,0,.5)')}}
-function extWall(){motes(18);finish(.34+.2*(SC.dusk||0))}
+ dapple(1130,150,520,380,150,.2);wallBirds(.34*(1-(SC.dusk||0)));wallShades(SC.actors.filter(a=>a.sit),MY,1.12,.62*(1-(SC.dusk||0)*.75));
+ const d=SC.dusk||0;if(d>0){const y=MY-d*(MY-90);g.fillStyle=grad(0,y-26,0,y+22,[0,'rgba(0,0,0,0)'],[1,`rgba(0,0,0,.42)`]);g.fillRect(-200,y-26,2000,48);rc(-200,y+22,2000,1000,'rgba(0,0,0,.42)');glow(1484,262,250,d*.55)}}
+function extWall(){motes(18);finish(.24+.18*(SC.dusk||0))}
 // ---------- LA PLACE DE LA MAIRIE
 function pSq(){return layer('psq',-200,-150,2000,1150,()=>{
  rc(-200,-150,2000,800,grad(0,-150,0,560,[0,'#4c4c4c'],[.6,'#a5a5a5'],[1,'#f3f3f3']));clouds(-60,260,12,255);
@@ -487,7 +500,7 @@ function pTree(){return layer('ptree',-260,-260,900,1260,()=>{ // platane au pre
  for(let i=0;i<26;i++)leafBranch(R(-220,330),R(-220,90),R(90,190),R(.1,1.9),R(12,46))},.8)}
 function flag(x,y){ln_(x,y,x+58,y-46,5);g.beginPath();g.moveTo(x+56,y-45);for(let i=0;i<=8;i++)g.lineTo(x+56+i*9,y-45+i*3+Math.sin(T*3-i*.7)*i*.9);for(let i=8;i>=0;i--)g.lineTo(x+56+i*9-14,y-6+i*3+Math.sin(T*3-i*.7)*i*.9);g.closePath();g.fillStyle='#e9e9e9';g.fill();g.strokeStyle=K;g.lineWidth=3;g.stroke()}
 function bgSq(){par(.7);par(1);blit(pSq());flag(888,262)}
-function extSq(){dapple(440,120,330,470,130,.14,5);par(1.25);blit(pTree());motes(20);finish(.36)}
+function extSq(){dapple(440,120,330,470,130,.14,5);par(1.25);blit(pTree());motes(20);finish(.27)}
 // ---------- UNE PORTE (variantes par habitant)
 const HX=420,WX=905; // axe de la porte, axe de la fenêtre
 function dBase(k,o){return layer('d'+k,-150,-100,1900,1150,()=>{
@@ -498,7 +511,7 @@ function dBase(k,o){return layer('d'+k,-150,-100,1900,1150,()=>{
  sketch(1176,596,640,46,'#d9d9d9',4);for(let x=1180;x<1800;x+=52)ln_(x,598,x+R(-4,4),640,2.5);sketch(1170,584,650,14,'#fff',4);
  house(1560+(q%3)*22,640,250,[420,330,520,380,460][q%5],{v:236-(q%4)*14,door:0});if(q%3!=2)cypress(1530-(q%2)*56,640,[330,250,400][q%3],24);else olive_(1500,640);
  // façade principale
- const v=o.v||232;rc(-150,-100,1330,740,grad(-150,0,1180,0,[0,G(v*.78)],[1,G(v)]));rc(1180,-100,26,740,'#fff');ln_(1180,-100,1180,640,5);ln_(1206,-100,1206,640,5);
+ const v=o.v||232;rc(-150,-100,1330,740,grad(-150,0,1180,0,[0,G(v*.86)],[1,G(v*1.04)]));rc(1180,-100,26,740,'#fff');ln_(1180,-100,1180,640,5);ln_(1206,-100,1206,640,5);
  if(o.st==1){for(let y=-100,r=0;y<640;y+=40,r++)for(let x=-150-(r%2)*40;x<1180;x+=84){const w=Math.min(84,1180-x);g.fillStyle=`rgba(0,0,0,${R(.0,.13)})`;g.fillRect(x,y,w,40);g.strokeStyle='rgba(0,0,0,.36)';g.lineWidth=2;g.beginPath();g.moveTo(x,y);g.lineTo(x+w,y+R(-2,2));g.moveTo(x,y);g.lineTo(x+R(-2,2),y+40);g.stroke()}}
  else{for(let i=0;i<9;i++){const x=R(-140,1100),y=R(-60,560),w=R(50,130),h=R(20,60);g.save();g.beginPath();for(let k=0;k<12;k++){const a=k/12*6.283;g.lineTo(x+Math.cos(a)*w*R(.35,.55),y+Math.sin(a)*h*R(.35,.6))}g.closePath();g.fillStyle=G(v*.72);g.fill();g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=2;g.stroke();g.clip();for(let yy=y-h;yy<y+h;yy+=16)for(let xx=x-w+((yy/16|0)%2)*14;xx<x+w;xx+=28){g.strokeStyle='rgba(0,0,0,.35)';g.strokeRect(xx,yy,28,16)}g.restore()}g.strokeStyle='rgba(0,0,0,.18)';for(let i=0;i<9;i++){let x=R(-140,1160),y=R(-90,400);g.lineWidth=R(1,2.4);g.beginPath();g.moveTo(x,y);for(let k=0;k<6;k++){x+=R(-12,14);y+=R(8,24);g.lineTo(x,y)}g.stroke()}}
  rc(-150,590,1330,50,G(v*.6));ln_(-150,590,1180,590,4);for(let x=-150;x<1180;x+=88)ln_(x+R(-8,8),592,x+R(-8,8),640,3);
@@ -563,11 +576,18 @@ function goat(x,y,s,c='#fff'){g.save();g.translate(x,y);g.scale(s,s);g.strokeSty
 // olivier et fil aux oiseaux : varient l'échappée d'une maison à l'autre
 function olive_(x,y){pl([[x-10,y],[x-6,y-90],[x-30,y-130],[x-8,y-116],[x+8,y-150],[x+10,y-100],[x+16,y]],'#4c4c4c',4);for(const q of[[-46,-160,44],[36,-176,48],[-6,-214,52],[64,-136,32]]){g.fillStyle='#7d7d7d';g.strokeStyle=K;g.lineWidth=4;g.beginPath();g.ellipse(x+q[0],y+q[1],q[2],q[2]*.72,0,0,7);g.fill();g.stroke();for(let i=0;i<7;i++){const a=i*2.4;ln_(x+q[0]+Math.cos(a)*q[2]*.5,y+q[1]+Math.sin(a)*q[2]*.36,x+q[0]+Math.cos(a)*q[2]*.5+8,y+q[1]+Math.sin(a)*q[2]*.36-5,2.4,'#c9c9c9')}}}
 function wireB(n){par(1);g.strokeStyle=K;g.lineWidth=2.6;g.beginPath();g.moveTo(1206,96);g.quadraticCurveTo(1390,176,1600,92);g.stroke();for(let i=0;i<n;i++){const t=.2+i*.15+(i%2)*.05,X=1206+394*t,Y=96*(1-t)*(1-t)+352*t*(1-t)+92*t*t,h=Math.max(0,Math.sin(T*2.2+i*2.7)-.8)*30,d=i%2?-1:1;g.save();g.translate(X,Y-h);g.scale(d,1);g.fillStyle='#1b1b1b';g.beginPath();g.ellipse(0,-11,14,9,-.35,0,7);g.fill();g.beginPath();g.arc(11,-20,7,0,7);g.fill();pl([[17,-22],[26,-19],[17,-17]],'#1b1b1b',1);pl([[-10,-9],[-28,-1],[-12,-3]],'#1b1b1b',1);g.fillStyle='#fff';g.beginPath();g.arc(13,-21,1.8,0,7);g.fill();g.restore()}}
-function bgDoor(k){const o=DOORS[k];DK_=k;return()=>{par(1);blit(dBase(k,o));o.live&&o.live()}}
+function bgDoor(k){const o=DOORS[k];DK_=k;HUSH=0;HUSHA=null;HUSHL=null;return()=>{par(1);blit(dBase(k,o));o.live&&o.live()}}
 let DK_='bap';
-function extDoor(){const q=DOORS[DK_].s;dapple(560,60,640,330,170,.15,8);if(q%2)wireB(2+q%4);else laundry(1206,1570,120);par(1);motes(22);finish(.34)}
+function extDoor(){const q=DOORS[DK_].s;dapple(560,60,640,330,170,.15,8);if(q%2)wireB(2+q%4);else laundry(1206,1570,120);par(1);motes(22);
+ // la confidence : la rue s'assombrit autour de celui qui parle
+ HUSH+=((HUSHA?1:0)-HUSH)*.05;if(HUSH>.02&&HUSHA!=null){const a=HUSHA||HUSHL;if(a){HUSHL=a;const q=w2s(a.x,a.gy-a.s*.6);g.setTransform(RS,0,0,RS,0,0);g.globalAlpha=HUSH;g.fillStyle=rad(q.x,q.y,230,980,[0,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,.42)']);g.fillRect(0,0,WW,HH);g.globalAlpha=1;par(1)}}finish(.26)}
+let HUSH=0,HUSHA=null,HUSHL=null;
+// une enveloppe passe de main en main
+function envelope(a,b){const t0=T,x0=a.x+a.dir*a.s*.2,y0=a.gy-a.s*.34,x1=b.x+b.dir*b.s*.12,y1=b.gy-b.s*.34;const o={gy:2000,paint(){const t=Math.min(1,(T-t0)*K_.speed/.62),e=t*t*(3-2*t);if(t>=1&&(T-t0)*K_.speed>1){o.paint=()=>{};return}const x=lerp(x0,x1,e),y=lerp(y0,y1,e)-Math.sin(e*3.14)*95;g.save();g.translate(x,y);g.rotate((1-e)*-.5+Math.sin(e*6.28)*.25);const s=t<.12?t/.12:(T-t0)*K_.speed>.8?Math.max(0,1-((T-t0)*K_.speed-.8)/.2):1;g.scale(s,s);rc(-32,-21,64,42,'#fff');g.strokeStyle=K;g.lineWidth=4.5;g.lineJoin='round';g.strokeRect(-32,-21,64,42);line([[-32,-21],[0,6],[32,-21]],3.5,K);g.restore()}};SC.props=[...(SC.props||[]),o]}
+// un vol d'hirondelles qui s'élève d'un coup
+function flock(x0,y0,n=26){const t0=T,L=Array.from({length:n},(_,i)=>({a:rnd(-2.7,-.45),v:rnd(260,560),d:rnd(0,.5),s:rnd(9,17),w:rnd(8,13),i}));const o={gy:3000,paint(){let on=0;for(const q of L){const t=(T-t0)*Math.min(3,K_.speed)-q.d;if(t<0){on=1;continue}if(t>3.4)continue;on=1;const x=x0+Math.cos(q.a)*q.v*t+Math.sin(t*2+q.i)*30,y=y0+Math.sin(q.a)*q.v*t*.8+40*Math.sin(t*3+q.i),f=Math.sin(T*q.w+q.i)*.6,s=q.s;g.strokeStyle='#121212';g.lineCap='round';g.lineWidth=s*.3;g.beginPath();g.moveTo(x-s*1.8,y-s*(.4+f));g.quadraticCurveTo(x-s*.6,y-s*.8*f,x,y);g.quadraticCurveTo(x+s*.6,y-s*.8*f,x+s*1.8,y-s*(.4+f));g.stroke()}if(!on)o.paint=()=>{}}};SC.props=[...(SC.props||[]),o]}
 // ---------- LE BALCON DE CLARISSE
-function cBal(){return layer('cbal',-150,-100,1900,1150,()=>{rc(-150,-100,1900,1150,grad(-150,0,1750,0,[0,'#b9b9b9'],[1,'#f6f6f6']));for(let i=0;i<9;i++){const x=R(-140,1700),y=R(-60,800),w=R(60,160),h=R(24,70);g.save();g.beginPath();for(let k=0;k<12;k++){const a=k/12*6.283;g.lineTo(x+Math.cos(a)*w*R(.35,.55),y+Math.sin(a)*h*R(.35,.6))}g.closePath();g.fillStyle='#bcbcbc';g.fill();g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=2;g.stroke();g.clip();for(let yy=y-h;yy<y+h;yy+=18)for(let xx=x-w;xx<x+w;xx+=32){g.strokeStyle='rgba(0,0,0,.3)';g.strokeRect(xx,yy,32,18)}g.restore()}
+function cBal(){return layer('cbal',-150,-100,1900,1150,()=>{rc(-150,-100,1900,1150,grad(-150,0,1750,0,[0,'#d2d2d2'],[1,'#ffffff']));for(let i=0;i<9;i++){const x=R(-140,1700),y=R(-60,800),w=R(60,160),h=R(24,70);g.save();g.beginPath();for(let k=0;k<12;k++){const a=k/12*6.283;g.lineTo(x+Math.cos(a)*w*R(.35,.55),y+Math.sin(a)*h*R(.35,.6))}g.closePath();g.fillStyle='#bcbcbc';g.fill();g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=2;g.stroke();g.clip();for(let yy=y-h;yy<y+h;yy+=18)for(let xx=x-w;xx<x+w;xx+=32){g.strokeStyle='rgba(0,0,0,.3)';g.strokeRect(xx,yy,32,18)}g.restore()}
  g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.moveTo(-150,120);g.lineTo(230,330);g.lineTo(330,1050);g.lineTo(-150,1050);g.fill();
  const x=560,w=480,y=120,h=560;sketch(x-34,y-34,w+68,h+60,'#ececec',5);g.fillStyle=grad(0,y,0,y+h,[0,'#121212'],[1,'#444']);g.fillRect(x,y,w,h);
  // intérieur : lampe, cadres
@@ -575,7 +595,7 @@ function cBal(){return layer('cbal',-150,-100,1900,1150,()=>{rc(-150,-100,1900,1
  for(const s of[-1,1]){const a=s<0?x-250:x+w+40;pl([[a,y-14],[a+210,y+(s<0?0:-14)],[a+210,y+h+(s<0?0:14)],[a,y+h+14]],s<0?'#7d7d7d':'#a3a3a3',6);for(let k=20;k<h-6;k+=22)ln_(a+18,y+k,a+192,y+k,5,'rgba(0,0,0,.5)');ln_(a+105,y,a+105,y+h,5)}},1)}
 function cRail(){return layer('crail',-150,560,1900,500,()=>{sketch(380,836,840,40,'#dedede',6);for(const X of[430,1130])pl([[X,876],[X+46,876],[X+46,930],[X,900]],'#aaa',5);g.strokeStyle=K;for(let X=400;X<1204;X+=40){g.lineWidth=7;ln_(X,690,X,836,7);g.lineWidth=4;g.beginPath();g.arc(X+20,770,15,0,7);g.stroke()}ln_(380,686,1220,686,14,'#141414');ln_(384,682,1216,682,3,'#999');for(const q of[[398,664,150],[1050,664,150]])geranium(q[0],q[1],q[2])},1)}
 function bgBal(){par(1);blit(cBal());glow(970,240,200,.35);for(const s of[-1,1]){const X=s<0?560:1040,q=Math.sin(T*.9+s)*9;g.beginPath();g.moveTo(X,124);g.lineTo(X-s*150,124);g.bezierCurveTo(X-s*140,300,X-s*(66)+q*.4,380,X-s*70+q,460);g.quadraticCurveTo(X-s*92+q,580,X-s*84+q*1.4,676);g.lineTo(X,676);g.closePath();g.fillStyle='rgba(240,240,240,.88)';g.fill();g.strokeStyle=K;g.lineWidth=4;g.stroke();for(let k=1;k<5;k++){g.strokeStyle='rgba(0,0,0,.2)';g.lineWidth=3;g.beginPath();g.moveTo(X-s*k*29,126);g.quadraticCurveTo(X-s*k*24,330,X-s*k*14+q*.5,460);g.quadraticCurveTo(X-s*k*18+q,570,X-s*k*17+q*1.3,674);g.stroke()}}ln_(550,122,1050,122,9);laundry(-60,300,150)}
-function extBal(){blit(cRail());dapple(1040,-60,640,700,210,.14,2);motes(20);finish(.36)}
+function extBal(){blit(cRail());dapple(1040,-60,640,700,210,.14,2);motes(20);finish(.27)}
 // ---------- LA CARTE (encre sur papier)
 const MP={bap:[390,250],cap:[760,186],veu:[1120,230],ins:[1290,470],abb:[1050,690],doc:[770,722],mai:[370,560],mar:[130,400],lis:[1450,250]};
 // la carte vit : ombres de nuages, cheminées qui fument, hirondelles
@@ -616,10 +636,27 @@ function drawArrow(a,b,k,o={}){const P=arrowPath(a,b),t0=.17,t1=t0+(.8-t0)*k;for
 function tFloor(k){return layer('tfl'+k,-200,560,2000,560,()=>{sketch(-210,640,2020,54,'#c9c9c9',5);for(let x=-200;x<1800;x+=66)ln_(x+R(-5,5),644,x+R(-5,5),692,3);sketch(-210,624,2020,18,'#f6f6f6',5);
  rc(-200,694,2000,420,grad(0,694,0,900,[0,'#9f9f9f'],[1,'#4c4c4c']));for(let r=0,y=694;y<960;r++){const h=12+r*8;for(let x=-240-(r%2)*50;x<1800;x+=96+r*13){g.fillStyle=`rgba(${R()<.5?'0,0,0':'255,255,255'},${R(.02,.1)})`;g.fillRect(x,y,96+r*13,h);ln_(x,y,x+(x-800)*.02,y+h,2,'rgba(0,0,0,.45)')}ln_(-200,y,1800,y,2,'rgba(0,0,0,.45)');y+=h}
  g.fillStyle=grad(0,694,0,900,[0,'rgba(255,255,255,.75)'],[1,'rgba(255,255,255,.08)']);g.beginPath();g.moveTo(SX-70,694);g.lineTo(SX+70,694);g.lineTo(SX+330,1000);g.lineTo(SX-330,1000);g.fill()},1)}
-function bgTer(){par(.3);blit(vSky());g.save();g.globalCompositeOperation='lighter';g.restore();par(.6);blit(vHills());sunBloom(.4);swallows(8,190);par(1);blit(tFloor(0));for(const a of SC.actors)if(!a.hidden)sunShadow(a,(SX-a.x)*.0011,.62,.4)}
+function bgTer(){par(.3);blit(vSky());rays(.55);par(.6);blit(vHills());sunBloom(.4);swallows(8,190);par(1);blit(tFloor(0));for(const a of SC.actors)if(!a.hidden)sunShadow(a,(SX-a.x)*.0011,.62,.4)}
 // chaise vue de face, derrière le personnage
 function chairFront(x,y,s){const w=s*.27;for(const d of[-1,1])ln_(x+d*w,y-s*.3,x+d*w*.94,y-s*.82,s*.036,K);for(const q of[.76,.6])pl([[x-w,y-s*q],[x+w,y-s*q],[x+w,y-s*q+s*.055],[x-w,y-s*q+s*.055]],'#6a6a6a',s*.014)}
 function chairLegs(x,y,s){const w=s*.29;pl([[x-w,y-s*.06],[x+w,y-s*.06],[x+w*1.08,y+s*.03],[x-w*1.08,y+s*.03]],'#8a8a8a',s*.018);for(const d of[-1,1])ln_(x+d*w,y+s*.02,x+d*w,y+s*.2,s*.036,K)}
+
+// ---------- lumière vivante : rayons qui tournent, rivière qui scintille
+let RAY=null;function rays(a=.5){if(RS<.95)return;if(!RAY){RAY=document.createElement('canvas');RAY.width=RAY.height=512;const q=RAY.getContext('2d');seed=4711;q.translate(256,256);for(let i=0;i<15;i++){const b=i/15*6.283+R(-.12,.12),w=R(.025,.075),f=q.createRadialGradient(0,0,18,0,0,250);f.addColorStop(0,`rgba(255,255,255,${R(.2,.5)})`);f.addColorStop(1,'rgba(255,255,255,0)');q.fillStyle=f;q.beginPath();q.moveTo(0,0);q.lineTo(Math.cos(b-w)*256,Math.sin(b-w)*256);q.lineTo(Math.cos(b+w)*256,Math.sin(b+w)*256);q.fill()}}
+ g.save();g.globalCompositeOperation='lighter';g.globalAlpha=a*(.8+.2*Math.sin(T*.6));g.translate(SX,SY);g.rotate(T*.018);const z=MOB?640:1000;g.drawImage(RAY,-z,-z,z*2,z*2);g.restore()}
+function river(){g.strokeStyle='#fff';g.lineCap='round';for(let i=2;i<26;i++){const q=Math.sin(T*2.3+i*2.7);if(q<.1)continue;const x=1130+Math.sin(i*.42)*(60+i*9)-i*7,y=598+i*9;g.globalAlpha=q*.9;g.lineWidth=2;const l=(5+i*.8)*q;g.beginPath();g.moveTo(x-l,y);g.lineTo(x+l,y);g.moveTo(x,y-l*.7);g.lineTo(x,y+l*.7);g.stroke()}g.globalAlpha=1}
+// hauteur de la crête du premier plan (même courbe que vFore)
+function ridgeY(x){const S=x<700?[[-400,850],[200,800],[700,872]]:x<1600?[[700,872],[1200,930],[1600,846]]:[[1600,846],[1850,800],[2100,830]];let a=0,b=1;for(let i=0;i<14;i++){const t=(a+b)/2;(1-t)**2*S[0][0]+2*t*(1-t)*S[1][0]+t*t*S[2][0]<x?a=t:b=t}return(1-a)**2*S[0][1]+2*a*(1-a)*S[1][1]+a*a*S[2][1]}
+// ombres d'hirondelles qui glissent sur le mur blanc
+function wallBirds(al){if(al<.03)return;g.save();g.beginPath();g.rect(-200,160,2000,MY-200);g.clip();g.fillStyle=`rgba(0,0,0,${al})`;for(let i=0;i<5;i++){const t=(T*(.07+i*.011)+i*.37)%1.25,x=i%2?1800-t*2000:-200+t*2000,y=250+i*46+Math.sin(t*9+i)*44,d=i%2?-1:1,s=17+i%3*5,f=1+Math.sin(T*9+i*2)*.28;g.save();g.translate(x,y);g.scale(d*s,s);g.rotate(-.12);g.beginPath();g.moveTo(1.15,0);g.quadraticCurveTo(.7,-.26,.3,-.2);g.quadraticCurveTo(.1,-1.2*f,-1.3,-1.9*f);g.quadraticCurveTo(-.5,-.9*f,-.35,-.14);g.lineTo(-1.9,-.42);g.lineTo(-1.05,0);g.lineTo(-1.9,.42);g.lineTo(-.35,.14);g.quadraticCurveTo(-.5,.9*f,-1.3,1.9*f);g.quadraticCurveTo(.1,1.2*f,.3,.2);g.quadraticCurveTo(.7,.26,1.15,0);g.fill();g.restore()}g.restore()}
+// ---------- LA NUIT SUR LE VILLAGE : une fenêtre allumée par habitant
+const NWIN=[[118,352],[262,466],[404,330],[520,470],[190,600],[356,560],[642,590],[92,520],[486,610],[306,410]];
+function vNight(){return layer('vnig',-300,-200,2200,1300,()=>{rc(-300,-200,2200,1300,grad(0,-200,0,760,[0,'#050505'],[.7,'#1d1d1d'],[1,'#3c3c3c']));for(let i=0;i<230;i++){const x=R(-300,1900),y=R(-200,560);g.fillStyle=`rgba(255,255,255,${R(.25,1)})`;g.beginPath();g.arc(x,y,R(.7,2.3),0,7);g.fill()}
+ g.fillStyle='#fff';g.beginPath();g.arc(1370,170,58,0,7);g.fill();g.fillStyle='#0f0f0f';g.beginPath();g.arc(1345,156,52,0,7);g.fill();
+ for(const [y,a,v,s] of[[560,44,34,.4],[620,40,24,2.1],[690,34,14,4.2]]){g.fillStyle=G(v);g.beginPath();g.moveTo(-300,1100);for(let x=-300;x<=1900;x+=20)g.lineTo(x,y-Math.sin(x*.0031+s)*a-Math.sin(x*.0083+s*2.3)*a*.42);g.lineTo(1900,1100);g.fill();g.strokeStyle='rgba(255,255,255,.28)';g.lineWidth=2;g.stroke()}
+ const L=vVillage(),c=document.createElement('canvas');c.width=L.c.width/2;c.height=L.c.height/2;const q=c.getContext('2d');q.drawImage(L.c,0,0,c.width,c.height);q.globalCompositeOperation='source-atop';q.fillStyle='rgba(0,0,0,.74)';q.fillRect(0,0,c.width,c.height);g.drawImage(c,L.x,L.y,L.w,L.h);c.width=0;
+ for(const [x,y] of NWIN){rc(x-15,y-20,30,40,'#fff');g.strokeStyle='#000';g.lineWidth=4;g.strokeRect(x-15,y-20,30,40);ln_(x,y-20,x,y+20,3);ln_(x-15,y-2,x+15,y-2,3)}},1)}
+function bgNight(){par(1);blit(vNight());for(const [i,q] of NWIN.entries())glow(q[0],q[1],92+Math.sin(T*2.3+i*1.7)*7,.5);for(let i=0;i<16;i++){const a=Math.max(0,Math.sin(T*1.4+i*2.1));g.globalAlpha=a;g.fillStyle='#fff';g.beginPath();g.arc(780+(i*173)%800,(i*97)%430-20,2.6,0,7);g.fill()}g.globalAlpha=1}
 
 // MODULE RÉUTILISABLE : petites pages « paragraphe + Suivant », sans minuterie.
 // pages = [[titre, texte, htmlOptionnel], ...] ; onPage(i) est appelé à l'affichage de chaque page (décor, persos).
@@ -699,9 +736,9 @@ async function nar(text,o={}){if(narEl)narEl.remove();const b=el('div','nar'+(o.
 function narOff(){if(narEl){narEl.remove();narEl=null}}
 // bulle avec un peu de gras : on tape le texte brut, puis on pose la mise en forme
 async function sp(a,t,e){if(e)emo(a,e);const p=plain(t);const iv=p!=t&&setInterval(()=>{const x=bub&&$('.tx',bub);if(x&&x.textContent==p&&x.innerHTML!=t)x.innerHTML=t},60);a.talk=1;await say(a,p);a.talk=0;clearInterval(iv)}
-function ask(title,opts,cls){return new Promise(res=>{const w=el('div','choose '+(cls||''));if(title)w.append(el('div','ct',title));const r=el('div','copts');
+function ask(title,opts,cls){return new Promise(res=>{const t0=performance.now();const w=el('div','choose '+(cls||''));if(title)w.append(el('div','ct',title));const r=el('div','copts');
  const fin=i=>{removeEventListener('keydown',kd,true);w.remove();res(i)};
- opts.forEach((p,i)=>{const b=el('button','opt',`<kbd>${i+1}</kbd>${p.h}${p.h&&p.sub?`<small>${p.sub}</small>`:''}`);b.onclick=()=>{snd.click();fin(i)};r.append(b)});
+ opts.forEach((p,i)=>{const b=el('button','opt',`<kbd>${i+1}</kbd>${p.h}${p.h&&p.sub?`<small>${p.sub}</small>`:''}`);b.onclick=()=>{if(performance.now()-t0<320)return;snd.click();fin(i)};r.append(b)});
  w.append(r);UI.append(w);const kd=e=>{const n=+e.key;if(n>=1&&n<=opts.length){e.preventDefault();e.stopImmediatePropagation();snd.click();fin(n-1)}};addEventListener('keydown',kd,true);
  if(AUTO)setTimeout(()=>fin(opts[0].auto??(Math.random()*opts.length|0)),300)})}
 function slide2(){return new Promise(res=>{const w=el('div','sld',`<div class="ct">Entre nous. Cette Heure, sur dix ?</div><div class="sr"><b>Pour vous</b><input type="range" min="0" max="10" value="5"><em>5</em></div><div class="sr"><b>Pour les gens du village, en moyenne</b><input type="range" min="0" max="10" value="5"><em>5</em></div><div class="sc"><span>0 : une corvée</span><span>10 : un délice</span></div>`);
@@ -714,17 +751,22 @@ function cla(o={}){return Object.assign(CLA,{tgy:null,hidden:0,look:null,sit:0,e
 function setSc(bg,ext,act,o={}){SC.upd=null;SC.bg=bg;SC.ext=ext;SC.actors=act;SC.props=o.props||[];SC.sun=o.sun||null;SC.sh=.3;SC.ring=0;SC.dusk=o.dusk||0}
 // la feuille de la Charte
 const CHT=`« Attendu que la part échue au premier l'emporte sur le reste dont elle procède, nul ne s'en prévaudra qu'il n'en ait d'abord été tenu quitte par celui qui la lui doit. Il en ira de même du contraire.</p><p>Chacun demeurera face au mur jusqu'à la cloche, faute de quoi la chose sera réputée faite, et son défaut avec elle. »`;
-function charte(cls=''){return el('div','charte '+cls,`<h3>CHARTE</h3><i class="orn">❦</i><p>${CHT}</p><small>Romain n° 7 · corps 14 · Péchard & Fils, 1874</small>`)}
+const RECTO=`<h3>CHARTE</h3><i class="orn">❦</i><p>${CHT}</p><small>Romain n° 7 · corps 14 · Péchard & Fils, 1874</small>`;
+function charte(cls=''){return el('div','charte '+cls,RECTO)}
+// chaque mot devient une pièce de plomb qui peut tomber
+function looseWords(c){for(const p of c.querySelectorAll('p,h3'))p.innerHTML=p.textContent.split(/ /).map(w=>`<span class="wl" style="--d:${(Math.random()*.9).toFixed(2)}s;--r:${rnd(-140,140)|0}deg;--x:${rnd(-90,90)|0}px">${w}</span>`).join(' ')}
 // ---------- cartons de jour
-async function day(t,s){await cut(()=>{setSc(()=>{par(.3);blit(vSky());par(.6);blit(vHills());sunBloom(.5);swallows(9,210)},()=>{par(1.4);blit(vFore());motes(20);finish(.4)},[]);camSet(760,440,1.1);const c=el('div','nt',`<h2>${t}</h2><p>${s}</p>`);UI.append(c);snd.bell()},500);camTo(840,440,1.16,3200);await tapOr(2600)}
+async function day(t,s){const all=t=='Samedi',W=[];await cut(()=>{me({x:all?760:470,s:all?150:168,dir:1});ME.tx=1500;ME.walk=92;W.push(ME);
+ if(all)['lis','mar','bap','ins','doc','abb','veu','cap','mai'].forEach((k,i)=>{const a=mk(k,{x:660-i*92,s:V[k].s*.72,walk:92,dir:1});a.tx=1500;a.ph=i*1.3;W.push(a)});
+ setSc(()=>{par(.3);blit(vSky());rays(.5);par(.6);blit(vHills());sunBloom(.5);swallows(9,210);par(1);g.save();g.translate(0,-215);blit(vFore());g.restore()},()=>{motes(20);finish(.3)},W);SC.upd=()=>{for(const a of W)a.gy=ridgeY(a.x)-207};SC.upd();camSet(760,440,1.1);const c=el('div','nt',`<h2>${t}</h2><p>${s}</p>`);UI.append(c);snd.bell()},500);camTo(840,440,1.16,3200);await tapOr(all?3400:2700)}
 const tapOr=ms=>Promise.race([sleep(ms),tap()]);
 // ---------- structure
 function startScreen(){bgTitle();const s=el('div','start',`<h1>L'HEURE<br>DU MUR</h1><p>environ 15 minutes · souris, doigt ou clavier</p>`);letters(s);s.append(btn('Entrer',()=>{audioInit();s.classList.add('out');later(()=>s.remove(),500);run()}));UI.append(s)}
-function bgTitle(){setSc(()=>{par(.25);blit(vSky());par(.5);blit(vHills());sunBloom(.5);swallows(10,170);par(1);blit(vVillage());tinyRow()},()=>{par(1.35);blit(vFore());motes(24);finish(.42)},[]);camSet(800,450,1.03)}
+function bgTitle(){setSc(()=>{par(.25);blit(vSky());rays(.5);par(.5);blit(vHills());river();sunBloom(.5);swallows(10,170);par(1);blit(vVillage());tinyRow()},()=>{par(1.35);blit(vFore());motes(24);finish(.42)},[]);camSet(800,450,1.03)}
 // les minuscules habitants assis devant le mur, vus de loin
 function tinyRow(){const C=['#d8433f','#e8892b','#2f9a5f','#2f7fd0','#e0609f','#e9b21c','#34408f','#8a5a3c','#1f9c9c'];C.forEach((c,i)=>{const x=364+i*41,y=706;g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(x-9,664,8,13,0,0,7);g.fill();g.fillStyle='#fff';g.strokeStyle=K;g.lineWidth=2.2;g.beginPath();g.moveTo(x-6,y);g.lineTo(x-5,y-20);g.lineTo(x+5,y-20);g.lineTo(x+6,y);g.closePath();g.fill();g.stroke();g.beginPath();g.arc(x,y-26,8.5,0,7);g.fill();g.stroke();g.fillStyle=c;g.beginPath();g.rect(x-7,y-42,14,11);g.fill();g.lineWidth=1.6;g.stroke();ln_(x-10,y-31,x+10,y-31,3.4,c)})}
 let RUN=0;
-async function run(){if(RUN++)return;const L=[act0,monday,()=>tour(1),wed,()=>tour(2),()=>tour(3),loop,friday,saturday,unveil,maps,turn,explain,end],go=Q.get('go');
+async function run(){if(RUN++)return;const L=[act0,monday,()=>tour(1),wed,async()=>{await tour(2);await hour(1);amb(null)},()=>tour(3),loop,friday,saturday,unveil,maps,turn,explain,end],go=Q.get('go');
  if(go!=null){ME=mkA({i:3,hat:'cap',col:'#58b7e6',x:0,s:196,name:'Vous'});mkCla();if(+go>5){D.known=Object.keys(V).filter(k=>k!=Q.get('hide'));D.mots=+(Q.get('mots')||6);D.first=6}if(+go>6)D.hand=[0,0];if(+go==9||+go>9)D.choice=D.choice??'imp'}
  for(let i=+go||0;i<L.length;i++)await L[i]()}
 function mkCla(){CLA=mkA({i:9,hat:'cloche',col:'#7a4fc0',x:0,gy:0,s:240,name:'Clarisse',scarf:'#8f8f8f',nomouse:1})}
@@ -747,9 +789,9 @@ const all=e=>{for(const k in A)if(k!='mai')emo(A[k],e)};
 async function handQ(n){for(const k in A)if(k!='mai')A[k].look=null;const c=await ask('',[{h:'Lever la main',auto:RAISE?0:1},{h:'Hocher la tête'}]);D.hand.push(c==0?1:0);
  if(c==1){emo(ME,'content');ME.pop=1;all('content');await sleep(500);return}
  ME.hut=1;ME.pop=1;for(const k in A){face(A[k],ME);if(k!='mai')emo(A[k],'eh')}face(CLA,ME);snd.meh();await sleep(900);
- await sp(A.mai,n?`Encore une question ? Laquelle ?`:`Ah. Une question. Laquelle ?`,'eh');await sp(ME,`Je n'ai pas compris.`,'worry');ME.hut=0;await sleep(700);
+ await sp(A.mai,n&&D.hand[0]?`Encore une question ? Laquelle ?`:`Ah. Une question. Laquelle ?`,'eh');await sp(ME,n&&D.hand[0]?`Je n'ai toujours pas compris.`:`Je n'ai pas compris.`,'worry');ME.hut=0;await sleep(700);
  await sp(A.mai,`Pas compris… quoi, au juste ?`);await sp(ME,`Eh bien… tout.`);await sleep(500);
- await sp(A.mai,`Je vois. Je relis donc le passage, plus fort. « NUL NE S'EN PRÉVAUDRA QU'IL N'EN AIT D'ABORD ÉTÉ TENU QUITTE. » Voilà. C'est plus clair ainsi.`,'content');await sleep(400);all('neutral');await sleep(900);for(const k in A){A[k].look=null}all('content')}
+ await sp(A.mai,n&&D.hand[0]?`Alors plus fort n'a pas suffi. Je relis plus lentement. « Il… en… ira… de même… du… contraire. » Voilà. On sent mieux chaque mot.`:`Je vois. Je relis donc le passage, plus fort. « NUL NE S'EN PRÉVAUDRA QU'IL N'EN AIT D'ABORD ÉTÉ TENU QUITTE. » Voilà. C'est plus clair ainsi.`,'content');await sleep(400);all('neutral');await sleep(900);for(const k in A){A[k].look=null}all('content')}
 async function monday(){await day('Lundi','Un nouveau au courrier');await cut(()=>{square();camSet(800,350,1.5)},500);amb('vent');await camTo(800,450,1,3000);
  await sp(A.mai,`Bienvenue ! Ici, chaque nouvel arrivant entend la Charte. Debout, et devant tout le village.`,'content');snd.paper();
  const c=charte();UI.append(c);await sleep(1500);await new Promise(r=>{c.classList.add('rdy');tapRes.push(r)});c.remove();
@@ -792,31 +834,32 @@ async function tour(d){const nm=[,'Mardi','Mercredi','Jeudi'][d];if(d!=2)await d
 const HELLO=[`Encore moi. Et l'Heure, hier ?`,`Le courrier ! Alors, l'Heure d'hier ?`,`Une lettre pour vous. Vous étiez bien, hier, face au mur ?`,`Bonjour ! Belle Heure, hier soir ?`,`Facteur ! L'Heure vous a plu, hier ?`];
 async function visit(k){const v=V[k],o=DOORS[k];let a;await cut(()=>{a=mk(k,{x:HX+8,gy:662,s:v.s*1.12,dir:1});a.tx=a.x;me({x:1330,gy:790,s:206,dir:-1});ME.x=1330;ME.tx=770;ME.walk=330;setSc(bgDoor(k),extDoor,[a,ME],{sun:[1.5,.14,.3]});a.hidden=1;camSet(760,470,1.1);const n=el('div','who2',`<b>${v.n}</b><span>${v.j}</span>`);UI.append(n)},420);
  camTo(800,450,1,1500);await arrive(ME);snd.clac();later(()=>snd.clac(),170);await sleep(600);a.hidden=0;a.pop=1;a.gy=650;a.tgy=664;face(ME,a);face(a,ME);await sleep(400);
- await sp(ME,HELLO[(D.hi=(D.hi||0)+1)%HELLO.length],'content');await sp(a,v.pub,'content');
+ await sp(ME,HELLO[(D.hi=(D.hi||0)+1)%HELLO.length],'content');envelope(ME,a);snd.paper();await sleep(850);a.pop=1;await sp(a,v.pub,'content');
  let left=[0,1,2],ok=0;for(let t=0;t<2&&!ok;t++){const i=await spots(o.hs,left,t,v);left=left.filter(q=>q!=i);await sp(ME,v.say[i][0],'neutral');if(i==0){ok=1;if(!t)D.first++;break}await sp(a,v.say[i][1],'content');if(!t)await sp(a,`Autre chose ?`)}
- if(ok){snd.tick();emo(a,'eh');a.look={x:1500,y:300};await sleep(800);a.look={x:100,y:300};await sleep(700);face(a,ME);camTo(620,470,1.32,1500);emo(a,'worry');
+ if(ok){if(MOB){const w=$('.who2',UI);if(w)w.remove()}snd.tick();emo(a,'eh');a.look={x:1500,y:300};await sleep(800);a.look={x:100,y:300};await sleep(700);face(a,ME);camTo(620,470,1.32,1500);emo(a,'worry');HUSHA=a;
   await sp(a,v.conf[0],'down');await sp(a,v.conf[1],k=='lis'||k=='veu'?'down':'annoyed');await sp(a,v.conf[2],'worry');await sp(a,v.cond,'neutral');await sp(a,[`Ne le répétez pas. Je crois bien qu'il n'y a que moi.`,`Vous n'avez rien entendu.`,`Que ça reste entre nous. Les autres ne comprendraient pas.`,`Pas un mot à Clarisse.`][v.i%4],'worry');D.known.push(k);
   await cut(()=>{mapSc();delete ARW.k[k];A[k].col=GREY;emo(A[k],'content')},380);await sleep(350);A[k].col=v.col;A[k].coat=v.coat;emo(A[k],'annoyed');A[k].pop=1;snd.pen();await sleep(450);ARW.k[k]=.01;snd.paper();await sleep(1500)}
  else{D.miss++;await sp(a,`Bon. Merci pour la lettre. Et à ce soir, face au mur !`,'content');a.hidden=1;snd.clac();emo(ME,'eh');await sleep(700)}}
 function spots(hs,left,t,v){return new Promise(res=>{const w=el('div','mtop',t?'Encore un essai. Que remarquez-vous ?':'Que remarquez-vous, l\'air de rien ?');UI.append(w);const cap=el('div','spcap');UI.append(cap);const E=[];const fin=i=>{removeEventListener('keydown',kd,true);E.forEach(e=>e.remove());w.remove();cap.remove();res(i)};const od=[1,0,2,1,2,0,2,1,0][v.i]; // l'ordre des numéros change d'une porte à l'autre
  const L=[0,1,2].map(j=>(j+od)%3).filter(i=>left.includes(i));L.forEach((i,j)=>{const b=el('button','spot',`<i>${j+1}</i>`);b.style.left=hs[i][0]+'px';b.style.top=hs[i][1]+'px';b.setAttribute('aria-label',v.say[i][0]);b.onmouseenter=()=>{cap.textContent='« '+v.say[i][0]+' »';cap.classList.add('on');snd.tick()};b.onclick=()=>{snd.click();fin(i)};E.push(b);UI.append(b)});
- const kd=e=>{const n=+e.key-1;if(L[n]!=null){e.preventDefault();e.stopImmediatePropagation();fin(L[n])}};addEventListener('keydown',kd,true);if(AUTO)setTimeout(()=>fin(Math.random()<.7&&left.includes(0)?0:pick(left)),280)})}
+ const kd=e=>{const n=+e.key-1;if(L[n]!=null){e.preventDefault();e.stopImmediatePropagation();fin(L[n])}};addEventListener('keydown',kd,true);if(AUTO)setTimeout(()=>fin(Q.get('bad')?pick(left.filter(i=>i)):Math.random()<.7&&left.includes(0)?0:pick(left)),280)})}
 // ---------- mercredi : on relit, on annonce
 async function wed(){await day('Mercredi','Une annonce');await cut(()=>{square();camSet(800,420,1.2);amb('vent')},500);await camTo(800,450,1,1800);
  await sp(A.mai,`Mes amis ! Vingt-deux ans que nous nous asseyons ensemble. Vingt-deux ans, et pas une plainte.`,'joy');
  await sp(A.mai,`Devant tant d'enthousiasme, je propose de <b>doubler l'Heure</b>. Deux heures face au mur, chaque soir. On votera samedi.`,'joy');
  all('joy');snd.clap(18);await sleep(1300);all('content');emo(ME,'eh');
  await sp(A.mai,`C'est dans l'esprit de la Charte. « Il en ira de même du contraire. » Des questions, avant samedi ?`,'content');await handQ(1);
- await sp(A.mai,`Parfait. Tout est clair pour tout le monde.`,'joy');await hour(1);amb(null)}
+ await sp(A.mai,`Parfait. Tout est clair pour tout le monde.`,'joy');amb(null)}
 // ---------- la boucle
-async function loop(){await day('Jeudi soir','La carte');await cut(()=>mapSc(),450);
+async function loop(){await day('Jeudi soir','La carte');await cut(()=>mapSc(),450);const few=['lis','mar'].filter(k=>!D.known.includes(k)).slice(0,Math.max(0,2-D.known.length));
+ for(const k of few){await nar(k=='lis'?`Sous votre porte, ce soir, un mot de Lison : « Je n'ai pas osé le dire. Je déteste l'Heure. J'y vais pour <b>Amparo</b>. »`:`Et un autre, de Marius : « Moi, c'est mes chèvres. J'y vais à cause du <b>Capitaine</b>. Brûlez ce papier. »`,{low:1});narOff();D.known.push(k);ARW.k[k]=.01;A[k].col=V[k].col;A[k].coat=V[k].coat;A[k].pop=1;emo(A[k],'annoyed');snd.pen();await sleep(1300)}
  const n=D.known.length;await nar(`Reprenons. ${n>=9?'Neuf personnes':n+' personnes'} ont parlé. Chacune subit l'Heure, et chacune y va <b>pour quelqu'un d'autre</b>.`,{low:1});await nar(`Il y a donc forcément, au bout, quelqu'un qui y tient vraiment. Suivez les flèches.`,{low:1});narOff();
  let k='bap';ARW.hot=[];for(let i=0;i<14;i++){const f=i<7;if(!D.known.includes(k)&&!(k in ARW.k)){ARW.k[k]=.01}ARW.hot=LOOP.slice(0,f?i+1:7);A[k].pop=1;emo(A[k],D.known.includes(k)?'annoyed':'content');snd.tick(i%2);if(f){camTo(MP[k][0]*.24+608,MP[k][1]*.24+344,1.17,600)}await sleep(f?760:240);k=V[k].to}
  await camTo(800,450,1,1200);snd.bell();await nar(`J'ai fait le tour deux fois. Il n'y a personne au bout.`,{low:1});
  await nar(`Baptistin brûle son pain pour le Capitaine, qui se tient droit pour Amparo, qui se tait pour Mlle Vauban… et le maire double la peine pour Baptistin.`,{low:1});
- const un=Object.keys(V).filter(k=>!D.known.includes(k)&&LOOP.includes(k));if(un.length)await nar(`${un.map(k=>V[k].n).join(', ')} : ${pl_(un.length,'cette porte-là ne vous a','ces portes-là ne vous ont')} rien avoué. Mais la flèche, on la devine.`,{low:1});narOff();ARW.hot=null}
+ const un=Object.keys(V).filter(k=>!D.known.includes(k)&&LOOP.includes(k));if(un.length){const nm=un.map(k=>V[k].the),L=nm.length>1?nm.slice(0,-1).join(', ')+' et '+nm[nm.length-1]:nm[0];await nar(un.length>3?`Presque toutes les portes sont restées muettes. Mais les flèches, on les devine.`:`${L[0].toUpperCase()+L.slice(1)} : ${pl_(un.length,'cette porte-là ne vous a','ces portes-là ne vous ont')} rien avoué. Mais ${pl_(un.length,'la flèche, on la devine','les flèches, on les devine')}.`,{low:1})}narOff();ARW.hot=null}
 // ---------- vendredi : les mots
-async function friday(){D.mots=Q.get('mots')?+Q.get('mots'):D.first>=6?6:5;await day('Vendredi','Ce qu\'on répète');await cut(()=>mapSc(),450);
+async function friday(){D.mots=Q.get('mots')?+Q.get('mots'):Math.max(D.first>=6?6:5,Math.min(7,cost()));await day('Vendredi','Ce qu\'on répète');await cut(()=>mapSc(),450);
  await nar(`Demain, on vote. Il faut <b>cinq</b> chapeaux levés sur huit. Sinon, ce sera deux heures par soir.`,{low:1});
  await nar(`Personne ne se lèvera en premier : chacun attend d'en voir assez d'autres. Il va falloir faire mon métier. <b>Répéter.</b>`,{low:1});
  await nar(`Vous avez ${D.mots} mots. Un mot, c'est dire à quelqu'un qu'un autre pense comme lui. S'il y va justement <b>pour cet autre</b>, le mot compte double.`,{low:1});
@@ -826,10 +869,12 @@ async function friday(){D.mots=Q.get('mots')?+Q.get('mots'):D.first>=6?6:5;await
   const a=await pickMap('À qui parler ?',k=>k!='mai'&&D.known.some(b=>b!=k&&!(D.told[k]||[]).includes(b)));A[a].pop=1;emo(A[a],'eh');
   const b=await pickBack(a);if(!b){cnt.remove();emo(A[a],D.known.includes(a)?'annoyed':'content');continue}
   (D.told[a]=D.told[a]||[]).push(b);D.mots--;cnt.remove();const hot=V[a].to==b;ARW.hot=hot?[a]:null;snd[hot?'ding':'pop']();emo(A[a],hot?'surprise':'content');G();
-  const bb=quip(A[a],hot?V[a].hear:pick([`${V[b].n} aussi ? Tiens.`,`Ah bon. ${V[b].n}. Ça fait déjà un.`,`${V[b].n} ? C'est toujours ça.`]),99999);bb.style.zIndex=70;const w=el('div','wt',hot?'+2':'+1');w.style.left=MP[a][0]+70+'px';w.style.top=MP[a][1]-90+'px';UI.append(w);await tapOr(hot?4200:2200);bb.remove();w.remove();ARW.hot=null;emo(A[a],D.known.includes(a)?'annoyed':'content')}
+  const bb=quip(A[a],hot?V[a].hear:pick([`${V[b].n} aussi ? Tiens.`,`Ah bon. ${V[b].n}. Ça fait déjà un.`,`${V[b].n} ? C'est toujours ça.`]),99999);bb.style.zIndex=70;const w=el('div','wt',hot?'+2':'+1');w.style.left=MP[a][0]+(MP[a][0]>1300?-175:70)+'px';w.style.top=MP[a][1]-48+'px';UI.append(w);await tapOr(hot?4200:2200);bb.remove();w.remove();ARW.hot=null;emo(A[a],D.known.includes(a)?'annoyed':'content')}
  G();await sleep(500);await nar(`Voilà. Vous répétez presque aussi bien que moi. On verra demain ce que ça vaut.`,{low:1});narOff()}
 const pts=k=>(D.told[k]||[]).reduce((s,b)=>s+(V[k].to==b?2:1),0);
 async function pickBack(a){const back=el('button','opt bk','Quelqu\'un d\'autre');let r;UI.append(back);const p=pickMap(`Dire à ${V[a].the.replace(/^le /,'le ')} ce que pense…`.replace('à le ','au '),k=>k!=a&&D.known.includes(k)&&!(D.told[a]||[]).includes(k));const q=new Promise(s=>back.onclick=()=>{snd.click();s(null)});r=await Promise.race([p,q]);back.remove();if(!r)UI.querySelectorAll('.mtop,.mh').forEach(e=>e.remove());return r}
+// le moins de mots qu'il faut pour cinq chapeaux, selon les aveux obtenus
+function cost(){let up=0,c=0;for(const k of VOT.slice(0,5)){const r=V[k].need-up;if(r>0)c+=!D.known.includes(V[k].to)?r:r<3?1:r-1;up++}return c}
 // vote en cascade : on se lève dès qu'on a assez d'alliés, connus ou visibles
 function cascade(){const up=[];let W;const waves=[];do{W=VOT.filter(k=>!up.includes(k)&&pts(k)+up.length>=V[k].need);if(W.length){waves.push(W);up.push(...W)}}while(W.length);D.up=up;D.win=up.length>=5;return waves}
 // ---------- samedi
@@ -840,7 +885,7 @@ async function saturday(){await day('Samedi','Le vote');const W=cascade();await 
  for(const k in A)A[k].look=null;await sleep(900);face(A.mai,null);
  if(!n){all('content');await sp(A.mai,`Personne. J'en étais sûr. Adopté !`,'joy')}
  else if(!D.win){all('worry');for(const k of D.up)emo(A[k],'worry');await sp(A.mai,`${n} ${pl_(n,'chapeau','chapeaux')} sur huit. Ce n'est pas assez. Deux heures, donc. C'est… adopté.`,'eh')}
- else{await sp(A.mai,`${n} chapeaux sur huit… Mais vous adorez l'Heure ! Tous !`,'shock');snd.ok();await sp(A.bap,`C'est-à-dire que… on croyait que c'était vous.`,'annoyed');emo(ME,'joy');await sleep(900)}
+ else{await sp(A.mai,`${n} chapeaux sur huit… Mais vous adorez l'Heure ! Tous !`,'shock');snd.ok();flock(330,330);await sp(A.bap,`C'est-à-dire que… on croyait que c'était vous.`,'annoyed');emo(ME,'joy');await sleep(900)}
  c.remove();for(const k in A)A[k].hut=0;
  await sp(A.mai,D.win?`Vous votez contre la Charte. Savez-vous seulement ce qu'elle dit ?`:`Et pour que ce soit fait dans les règles, il faut que quelqu'un explique la Charte.`,'neutral');await sleep(500);
  amb(null);for(const k in A)face(A[k],ME);face(CLA,ME);camTo(960,560,1.4,2200);A.mai.look={x:1010,y:640};const h=D.hand;
@@ -856,9 +901,10 @@ async function unravel(){await camTo(760,520,1.12,1400);for(const k in A)A[k].lo
  for(const k in A)face(A[k],A.mai);face(ME,A.mai);face(CLA,A.mai);await camTo(800,430,1.5,1700);emo(A.mai,'worry');await sleep(1100);A.mai.hut=1;await sp(A.mai,`… Moi non plus.`,'down');
  await sp(A.mai,`Elle est arrivée un jour par la poste, avec un cachet. J'ai cru que ça venait de la préfecture. Je l'ai lue. Personne n'a rien demandé.`,'down');
  await sp(A.mai,`Alors j'ai cru que vous aviez tous compris. Sauf moi.`,'sad');await sleep(500);
- const c=charte('big');UI.append(c);snd.paper();await sleep(900);await nar(`Mlle Vauban a pris la feuille. En vingt-deux ans, personne n'avait pensé à <b>la retourner</b>.`,{low:1});narOff();
- c.classList.add('flip');snd.paper();await sleep(330);c.innerHTML=`<h3 class="v">PAGE D'ESSAI</h3><p>Ce texte a été composé <b>au hasard</b>, pour montrer la forme des lettres.</p><p><b>Il ne veut rien dire.</b></p><p class="ret">Échantillon à retourner sous huit jours.<br>Péchard & Fils, fonderie de caractères</p>`;c.classList.add('ver');c.classList.remove('flip');snd.stamp();await sleep(1700);c.classList.add('rdy');await tap();
- await nar(`C'était écrit au recto aussi, tout en bas. <b>« Romain n° 7, corps 14 »</b> : le nom des lettres, et leur taille. Vous l'avez eu sous les yeux lundi.`,{low:1});c.remove();narOff()}
+ const vl=el('div','veil');UI.append(vl);const c=charte('big');UI.append(c);snd.paper();await sleep(900);await nar(`Mlle Vauban a pris la feuille. En vingt-deux ans, personne n'avait pensé à <b>la retourner</b>.`,{low:1});narOff();
+ c.classList.add('flip');snd.paper();await sleep(330);c.innerHTML=`<h3 class="v">PAGE D'ESSAI</h3><p>Ce texte a été composé <b>au hasard</b>, pour montrer la forme des lettres.</p><p><b>Il ne veut rien dire.</b></p><p class="ret">Échantillon à retourner sous huit jours.<br>Péchard & Fils, fonderie de caractères</p>`;c.classList.add('ver');c.classList.remove('flip');snd.stamp();await sleep(1700);c.classList.add('rdy');await tap();c.classList.remove('rdy');
+ c.classList.add('flip');snd.paper();await sleep(330);c.innerHTML=RECTO;c.classList.remove('ver','flip');await sleep(420);$('small',c).classList.add('lup');snd.pen();await sleep(500);
+ await nar(`C'était écrit au recto aussi, tout en bas. <b>« Romain n° 7, corps 14 »</b> : le nom des lettres, et leur taille. Vous l'avez eu sous les yeux lundi.`,{low:1});narOff();c.classList.remove('rdy');looseWords(c);c.classList.add('fall');for(let k=0;k<14;k++)later(()=>snd.tick(k%2),200+k*95);await sleep(2300);c.classList.add('gone');vl.classList.add('gone');await sleep(450);c.remove();vl.remove()}
 // ---------- vu du mur
 async function unveil(){D.choice=D.choice||'imp';let L;await cut(()=>{L=terrace(1);camSet(330,560,1.75);SC.actors.forEach(a=>emo(a,{doc:'worry',bap:'down',ins:'annoyed',mar:'down',cap:'annoyed',lis:'sad',veu:'down',abb:'flat',mai:'worry'}[a.k]||'annoyed'));emo(CLA,'annoyed');emo(ME,D.me>=7?'content':D.me>=4?'neutral':'annoyed');if(EMO.sleepy)emo(A.abb,'sleepy')},900);
  amb('vent');nar(`Remontons à lundi soir. De mon balcon, comme de votre chaise, on ne voyait que des dos. Voilà ce que voyait <b>le mur</b>.`,{keep:1});await camTo(1300,560,1.75,8500);await tapOr(1200);narOff();await camTo(800,470,1,2600);
@@ -868,14 +914,16 @@ function terrace(sit){A={};const L=ORD.slice().reverse().map((k,j)=>{const x=150
 // ---------- onze cartes
 const MO=['bap','cap','veu','ins','abb','doc','mar','lis','mai','cla'];
 function mini(own,w,mood){const h=w*.74,c=document.createElement('canvas'),r=2;c.width=w*r;c.height=h*r;c.style.width=w+'px';c.style.height=h+'px';const og=g,ot=T,su=SC.sun;T=1.3;SC.sun=null;g=c.getContext('2d');g.scale(r,r);g.fillStyle='#f3f3f3';g.fillRect(0,0,w,h);
- const all=[...MO,'ME'];all.forEach((k,i)=>{const row=i<4?0:i<7?1:2,n=[4,3,4][row],c0=[0,4,7][row],x=w*((i-c0+.5)/n*.86+.07),y=h*[.33,.65,.97][row],s=w*.176;const src=k=='ME'?ME:k=='cla'?{hat:'cloche',col:'#7a4fc0',i:9}:V[k],mine=k==own;const a=mkA({i:src.i,hat:src.hat,col:mine?src.col:'#c4c4c4',x,gy:y,s,nomouse:1,emo:mine?mood:'content',look:{x:x+3,y}});a.k=k;if(mine){g.fillStyle='rgba(0,0,0,.1)';g.beginPath();g.ellipse(x,y-s*.42,s*.62,s*.62,0,0,7);g.fill()}draw(a)});g=og;T=ot;SC.sun=su;return c}
-async function maps(){await cut(()=>{setSc(()=>{par(1);blit(mPaper());rc(0,0,1600,900,'rgba(20,20,20,.72)')},()=>finish(.4),[]);camSet(800,450,1)},600);
+ const all=[...MO,'ME'];all.forEach((k,i)=>{const row=i<4?0:i<7?1:2,n=[4,3,4][row],c0=[0,4,7][row],x=w*((i-c0+.5)/n*.86+.07),y=h*[.33,.65,.97][row],s=w*.176;const src=k=='ME'?ME:k=='cla'?{hat:'cloche',col:'#7a4fc0',i:9}:V[k],mine=k==own||own=='*'&&k!='ME';const a=mkA({i:src.i,hat:src.hat,col:mine?src.col:'#c4c4c4',x,gy:y,s,nomouse:1,emo:mine?mood:'content',look:{x:x+3,y}});a.k=k;if(mine){g.fillStyle='rgba(0,0,0,.1)';g.beginPath();g.ellipse(x,y-s*.42,s*.62,s*.62,0,0,7);g.fill()}draw(a)});g=og;T=ot;SC.sun=su;return c}
+async function maps(){await cut(()=>{setSc(bgNight,()=>finish(.3),[]);camSet(700,470,1.12);camTo(860,450,1.02,30000)},600);
  nar(`Voici ce que chacun avait dans la tête. La carte de Baptistin : tout le monde a compris, tout le monde est content. <b>Sauf lui.</b>`,{keep:1});
  const b=el('div','m1');b.append(mini('bap',780,'worry'));UI.append(b);snd.paper();await sleep(1300);await tap();b.remove();narOff();
  const G=el('div','mg');UI.append(G);const cap=el('div','mgc','');UI.append(cap);
- for(const [i,k] of MO.entries()){const d=el('div','mc');d.append(mini(k,290,'worry'));d.append(el('span','',k=='cla'?'Clarisse':V[k].n));G.append(d);snd.paper();await sleep(i<3?520:240)}
+ for(const [i,k] of MO.entries()){const d=el('div','mc');const wn=NWIN[i],cx=i%5*310+180,cy=(i/5|0)*272+214;d.style.setProperty('--fx',wn[0]-cx+'px');d.style.setProperty('--fy',wn[1]-cy+'px');d.style.setProperty('--r',(i%2?18:-18)+'deg');d.append(mini(k,290,'worry'));d.append(el('span','',k=='cla'?'Clarisse':V[k].n));G.append(d);snd.paper();await sleep(i<3?560:260)}
  cap.innerHTML=`La même carte, dix fois. Il n'y a que <b>le chapeau en couleur</b> qui change.`;await sleep(900);await tap();
- cap.innerHTML=`Même la mienne. On m'a confié tous les secrets de ce village, sauf un : <b>le même, chez tout le monde.</b> On ne me l'a pas dit, bien sûr. Je répète.`;await sleep(700);await tap();G.remove();cap.remove();
+ cap.innerHTML=`Même la mienne. On m'a confié tous les secrets de ce village, sauf un : <b>le même, chez tout le monde.</b> On ne me l'a pas dit, bien sûr. Je répète.`;await sleep(700);await tap();
+ cap.innerHTML='';for(const [i,d] of [...G.children].entries()){d.style.animation='none';d.style.transition=`transform ${.75/K_.speed}s cubic-bezier(.5,0,.2,1) ${i*.05/K_.speed}s`;d.offsetWidth;d.style.zIndex=i;d.style.transform=`translate(${780-d.offsetLeft-d.offsetWidth/2}px,${350-d.offsetTop-d.offsetHeight/2}px) rotate(${(i%5-2)*2.2}deg) scale(1.35)`;later(()=>snd.paper(),i*50)}await sleep(1350);
+ const v=el('div','m1 all');v.append(mini('*',800,'annoyed'));UI.append(v);snd.stamp();G.remove();cap.innerHTML=`Mettez-les l'une sur l'autre : voilà le vrai village. <b>Il ne manque qu'une carte.</b>`;await sleep(900);await tap();v.remove();cap.remove();
  const m=el('div','m1 last');m.append(mini('ME',620,'worry'));const t=el('div','mt',`<small>La onzième carte, lundi</small>`);m.append(t);UI.append(m);snd.stamp();
  const h=D.hand,f=D.follow;const l1=!h[0]&&!h[1]?`« Des questions ? » Deux fois. Deux fois, vous avez hoché la tête.`:h[0]&&h[1]?`Deux fois, vous avez levé la main. Dix personnes vous ont envié. <b>Aucune ne vous l'a dit.</b>`:h[0]?`Lundi, vous avez levé la main. Dix personnes vous ont envié. Aucune ne vous l'a dit. Mercredi, vous ne l'avez plus levée.`:`Lundi, vous avez hoché la tête. Dix personnes en ont conclu que vous aviez compris.`;
  const l2=f==2?`« Moins bien que les autres », m'avez-vous dit. <b>Tout le monde m'avait répondu la même chose.</b>`:f==1?`« Comme les autres », m'avez-vous dit. C'était vrai. Vous ne saviez pas à quel point.`:`« Mieux que les autres », m'avez-vous dit. Mieux que rien, donc. C'était vrai aussi.`;
@@ -885,7 +933,7 @@ async function maps(){await cut(()=>{setSc(()=>{par(1);blit(mPaper());rc(0,0,160
 // ---------- on tourne les chaises
 async function turn(){await cut(()=>{const L=wall();SC.dusk=0;camSet(800,470,1.05);amb('vent')},700);await nar(`Le samedi soir, tout le monde a sorti sa chaise. L'habitude. Et puis plus personne n'a su dans quel sens la poser.`);narOff();
  await ask('',[{h:'Tourner sa chaise',auto:0}],'keep1');snd.clac();ME.tilt=.1;await sleep(500);
- await cut(()=>{const L=seatSun();camSet(800,470,1.28);SC.ext=()=>{motes(24);finish(.42)}},900);for(let i=0;i<5;i++)later(()=>snd.clac(),i*230);await camTo(800,440,1,5200);
+ await cut(()=>{const L=seatSun();camSet(800,470,1.28);SC.ext=()=>{motes(24);finish(.42)}},900);for(let i=0;i<5;i++)later(()=>snd.clac(),i*230);later(()=>flock(900,640,30),700);await camTo(800,440,1,5200);
  await nar(`Personne n'a rien dit pendant une heure. Mais ce n'était pas le même silence.`);narOff()}
 function seatSun(){A={};const L=ORD.map((k,j)=>{const x=150+j*130;let a;if(k=='ME')a=me({x,gy:842,s:190});else if(k=='cla')a=cla({x,gy:842,s:190});else{a=mk(k,{x,gy:842,s:V[k].s*.92});A[k]=a}a.sit=1;a.x=a.tx=x;return a});setSc(bgTer,()=>{motes(20);finish(.4)},L);return L}
 // ---------- l'expérience réelle
