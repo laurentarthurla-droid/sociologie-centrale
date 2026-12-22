@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Six flammes</title><meta name="claude:search" content="Jeu narratif interactif en noir et blanc : une nuit de brouillard, huit jurés autour d une table, une bougie devant chacun."><style>html,body{margin:0;height:100%;background:#e9e9e9;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;user-select:none}
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Six flammes</title><meta name="claude:search" content="Jeu narratif interactif en noir et blanc : une nuit de brouillard, huit jurés autour d une table, une bougie devant chacun."><style>html,body{margin:0;height:100%;background:#e9e9e9;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;user-select:none}
 #stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center;background:#fff;overflow:hidden}
 #c{position:absolute;left:0;top:0;width:1600px;height:900px}
 #ui{position:absolute;inset:0}
@@ -219,7 +219,20 @@ html,body{background:#050505}#stage{background:#0c0c0c}#fade{background:#000}
 .score{top:726px}.big6{top:70px;font-size:110px}.opt,.nar,.bub .tx,.page h2,.top p{text-wrap:balance}
 #mute{bottom:auto;top:104px}
 .dock .opt{background:#fff;color:#111}.dock .opt:disabled{background:#333;color:#aaa;opacity:1;box-shadow:none}
-</style></head><body><div id="vp" style="position:fixed;inset:0;overflow:hidden;contain:strict"><div id="stage"><canvas id="c"></canvas><div id="ui"></div><div id="fade"></div><button id="mute" aria-label="Son">🔊</button></div><div id="rot">Tournez le téléphone</div></div><script>// ===== CORE =====
+
+#vp{position:fixed;inset:0;overflow:hidden;contain:strict}
+#rot{display:none;position:fixed;inset:0;z-index:200;background:#0b0b0b;color:#fff;font:600 22px/1.5 system-ui;align-items:center;justify-content:center;text-align:center;padding:30px}
+@media (orientation:portrait) and (max-width:700px){#rot{display:flex}}
+/* confort téléphone */
+.mob .bub .nm{font-size:20px}.mob #mute,.mob #menuB,.mob .menub{font-size:28px;padding:7px 15px}.mob .opt kbd{display:none}
+.mob .bub{font-size:32px;max-width:620px}.mob .bub.q{font-size:29px}.mob .bub.cl{font-size:36px}.mob .nar{font-size:32px;width:1260px}.mob .opt{font-size:29px}
+.mob .chip{height:226px;font-size:21px;line-height:1.08}.mob .chip canvas{width:48px!important;height:48px!important;margin-top:0}.mob .chip b{font-size:23px;margin:-4px 0 2px}.mob .chip .nd{font-size:18px;line-height:1.05}.mob .dock{height:374px;padding:40px 24px 0}.mob .slot{font-size:23px}.mob .dock .opt{font-size:25px;padding:12px 22px}
+.mob .top{top:14px}.mob .top small{font-size:22px}.mob .top p{font-size:30px}.mob .dbtn{font-size:27px;right:120px;top:14px}.mob .warn{font-size:23px}
+.mob .sheet{width:1140px;margin-left:-570px;top:24px;padding:40px 70px 104px;font-size:30px;line-height:1.42}.mob .reg li{font-size:29px;padding:8px 0}.mob .reg li.on{padding:8px 16px}.mob .reg li b{font-size:25px;width:140px}.mob .sheet .st{font-size:20px}.mob .sheet .opt{font-size:28px}.mob .sheet .ft span{font-size:26px}
+.mob .cn{top:16px;width:1000px;margin-left:-500px;padding:32px 60px 26px}.mob .cn>p{font-size:26px}.mob .cn .q div{font-size:29px}.mob .cn .lg{font-size:21px!important}.mob .cn .q{margin-bottom:10px}.mob .cn input{height:44px}.mob .cn .opt{font-size:28px}
+.mob .page.txt{width:1360px;margin-left:-680px;top:18px;max-height:864px;padding:30px 60px 24px}.mob .page.txt p{font-size:30px;line-height:1.42}.mob .page small,.mob .page.rdy:after{font-size:21px}.mob .page table{font-size:24px}.mob .page td{padding:7px 8px}.mob .lx td{font-size:22px;line-height:1.22}.mob .lx td.die{font-size:22px}.mob .page.txt .src{font-size:24px;line-height:1.4}
+.mob .sim .rw,.mob .sim .tg{font-size:25px}.mob .sim .rw span{width:240px}.mob .hist div i,.mob .hx{font-size:21px}.mob .hit kbd{font-size:27px;bottom:-50px}.mob .cap{font-size:40px}.mob #mute{top:92px}
+</style></head><body><div id="vp"><div id="stage"><canvas id="c"></canvas><div id="ui"></div><div id="fade"></div><button id="mute" aria-label="Son">🔊</button></div></div><div id="rot">Tournez votre téléphone à l’horizontale.</div><script>// ===== CORE =====
 const WW=1600,HH=900,RS=Math.min(2,Math.max(1,window.devicePixelRatio||1));
 const cv=document.getElementById('c'),ST=document.getElementById('stage'),UI=document.getElementById('ui'),FD=document.getElementById('fade');
 cv.width=WW*RS;cv.height=HH*RS;let g=cv.getContext('2d');
@@ -227,7 +240,7 @@ let T=0,mx=-1e4,my=0,scl=1;
 const K_={speed:1,muted:false};
 const $=(s,r=document)=>r.querySelector(s),el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-function fit(){scl=Math.min(document.getElementById('vp').clientWidth/WW,document.getElementById('vp').clientHeight/HH);ST.style.transform=`translate(-50%,-50%) scale(${scl})`}
+function fit(){const v=document.getElementById('vp');scl=Math.min(v.clientWidth/WW,v.clientHeight/HH);ST.style.transform=`translate(-50%,-50%) scale(${scl})`}
 addEventListener('resize',fit);fit();
 addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();mx=(e.clientX-r.left)/scl;my=(e.clientY-r.top)/scl});
 const sleep=ms=>new Promise(r=>setTimeout(r,ms/K_.speed));
@@ -295,7 +308,7 @@ async function say(a,text,o={}){if(bub)bub.remove();const b=el('div','bub');cons
  await new Promise(r=>{b.classList.add('rdy');tapRes.push(r)});b.remove();if(bub==b)bub=null}
 function quip(a,text,ms=2400){const b=el('div','bub q',`<span class="tx">${text}</span>`);place(b,a);UI.append(b);setTimeout(()=>b.remove(),ms/K_.speed);return b}
 function banner(who,text,ms=3200,col='#111'){const b=el('div','ban',`<b style="color:${col}">${who}</b> ${text}`);UI.append(b);setTimeout(()=>b.classList.add('out'),(ms-300)/K_.speed);setTimeout(()=>b.remove(),ms/K_.speed)}
-function choose(title,opts,o={}){return new Promise(res=>{const w=el('div','choose'+(o.cls?' '+o.cls:''));if(title)w.append(el('div','ct',title));const r=el('div','copts');opts.forEach((p,i)=>{const b=el('button','opt',typeof p=='string'?p:p.h);if(p.sub)b.append(el('small','',p.sub));b.onclick=()=>{snd.click();w.remove();res(i)};r.append(b)});w.append(r);UI.append(w)})}
+function choose(title,opts,o={}){return new Promise(res=>{const w=el('div','choose'+(o.cls?' '+o.cls:''));if(title)w.append(el('div','ct',title));const r=el('div','copts');opts.forEach((p,i)=>{const b=el('button','opt',typeof p=='string'?p:p.h);if(p.h&&p.sub)b.append(el('small','',p.sub));b.onclick=()=>{snd.click();w.remove();res(i)};r.append(b)});w.append(r);UI.append(w)})}
 function btn(txt,fn,css){const b=el('button','opt big',txt);if(css)b.style.cssText=css;b.onclick=()=>{snd.click();fn(b)};return b}
 // ---- dessin utilitaire
 const jit=(x,y)=>Math.sin(x*12.989+y*78.233)*1.4;
@@ -783,6 +796,7 @@ async function aEnd(){await cut(()=>{SC.bg=bgWater;SC.ext=null;SC.actors=[];cam(
  const e=el('div','endb');e.append(btn('Rejouer',()=>location.reload()));if(EMB)e.append(btn('Menu',()=>window.parent.postMessage({type:'menu'},'*')));UI.append(e);window.__end=1}
 function startScreen(){Object.assign(ROOM,{back:0,c:[1,0,1,1,1,1,0,1],dim:.84});seat();SC.actors=[];cam(800,470,1.12,true);const s=el('div','start',`<h1>Six flammes</h1><p>15 minutes environ. Souris, clavier ou doigt.</p>`);s.append(btn('Entrer',()=>{audioInit();s.remove();run()}));UI.append(s)}
 if(EMB){const b=el('button','menub','Menu');b.onclick=e=>{e.stopPropagation();window.parent.postMessage({type:'menu'},'*')};ST.append(b)}
+if(Math.min(screen.width,screen.height)<700)ST.classList.add('mob');
 const mu=document.getElementById('mute');mu.onclick=e=>{e.stopPropagation();K_.muted=!K_.muted;mu.textContent=K_.muted?'🔇':'🔊'};
 requestAnimationFrame(frame);fade(0,900);if(AUTO)run();else startScreen();
 

@@ -45,6 +45,15 @@ button{font-family:inherit;touch-action:manipulation;color:#111}button:focus-vis
 .page{left:50%;top:60px;margin-left:-570px;width:1140px;box-sizing:border-box;max-height:790px;background:#fff;border:2.5px solid #111;box-shadow:0 24px 70px rgba(0,0,0,.45);padding:44px 70px 34px;z-index:50;animation:pg .35s;outline:1.5px solid #111;outline-offset:-14px}@keyframes pg{from{transform:translateY(40px);opacity:0}}
 .page small{font:700 14px system-ui;color:#777;letter-spacing:.2em}.page h2{font:400 47px/1.12 Georgia,serif;margin:6px 0 18px}.page p{font:500 26px/1.52 Georgia,serif;margin:0 0 14px}.page .src{font-size:21px}.page.rdy:after{content:'Espace, clic ou doigt pour continuer ▾';display:block;margin-top:20px;font:600 16px system-ui;color:#777}
 .axs{margin:22px 0 20px}.ax{display:flex;align-items:center;gap:22px;margin:16px 0;font:600 21px Georgia,serif}.ax>span{width:180px}.ax em{width:120px;font-style:normal}.axl{flex:1;height:4px;background:#111;position:relative;border-radius:2px}.axl i{position:absolute;box-sizing:border-box}.axl .d0,.axl .d1{width:24px;height:24px;border-radius:50%;border:4px solid #111;background:#fff;margin:-10px 0 0 -12px}.axl .d1{background:#111;animation:ci 1.2s .4s both}.axl .tr{height:12px;top:-4px;background:#999}.axs small{letter-spacing:0;font:500 17px system-ui;color:#555}
+/* confort téléphone */
+.mob .bub .nm{font-size:20px}.mob #mute,.mob #menuB,.mob .menub{font-size:28px;padding:7px 15px}.mob .opt kbd{display:none}
+.mob .bub{font-size:31px;max-width:600px}.mob .bub.side{font-size:36px}.mob .nar{font-size:32px;width:1260px}.mob .nar .w{font-size:20px}.mob .opt{font-size:29px}.mob .opt small{font-size:22px}
+.mob .phead small{font-size:20px}.mob .ptab span{font-size:21px;max-width:150px}.mob .seat span{font-size:20px}.mob .seat u{font-size:18px}.mob .gleg{font-size:22px;top:20px;left:1010px}
+.mob .glist{left:1014px;width:574px}.mob #mute{font-size:22px;padding:5px 12px}.mob .gcard{font-size:23px;line-height:1.14;padding-right:10px}.mob .gcard b,.mob .gcard p b{font-size:23px!important}.mob .gcard em{font-size:21px}
+.mob .glist.sm .gcard{font-size:20.5px;line-height:1.12;padding-right:6px;gap:6px;letter-spacing:-.25px}.mob .glist.sm .gcard b{font-size:21px!important}.mob .glist.sm .gcard em{font-size:19.5px}
+.mob .pfoot{left:1018px;width:570px}.mob .pfoot .opt{font-size:26px;padding:13px 18px}.mob .pcnt{font-size:23px}.mob .pcnt small{font-size:19px}.mob .pmsg{font-size:28px}.mob .qbk{font-size:25px;width:230px;margin-left:-115px}
+.mob .page{width:1360px;margin-left:-680px;top:18px;max-height:864px;padding:32px 62px 26px}.mob .page p{font-size:30.5px;line-height:1.42}.mob .page small,.mob .page.rdy:after{font-size:21px}.mob .page .src{font-size:24px}.mob .ax{font-size:27px}.mob .ax>span{width:240px}.mob .ax em{width:160px}
+.mob .hit kbd{font-size:23px}.mob .ptitle{font-size:38px}
 </style></head><body><div id="vp"><div id="stage"><canvas id="c"></canvas><div id="ui"></div><div id="fade"></div><button id="mute" aria-label="Son">🔊</button></div><div id="rot">Tournez le téléphone</div></div><script>// ===== CORE =====
 const WW=1600,HH=900,RS=Math.min(2,Math.max(1,window.devicePixelRatio||1));
 const cv=document.getElementById('c'),ST=document.getElementById('stage'),UI=document.getElementById('ui'),FD=document.getElementById('fade');
@@ -122,7 +131,7 @@ async function say(a,text,o={}){if(bub)bub.remove();const b=el('div','bub');cons
  await new Promise(r=>{b.classList.add('rdy');tapRes.push(r)});b.remove();if(bub==b)bub=null}
 function quip(a,text,ms=2400){const b=el('div','bub q',`<span class="tx">${text}</span>`);place(b,a);UI.append(b);setTimeout(()=>b.remove(),ms/K_.speed);return b}
 function banner(who,text,ms=3200,col='#111'){const b=el('div','ban',`<b style="color:${col}">${who}</b> ${text}`);UI.append(b);setTimeout(()=>b.classList.add('out'),(ms-300)/K_.speed);setTimeout(()=>b.remove(),ms/K_.speed)}
-function choose(title,opts,o={}){return new Promise(res=>{const w=el('div','choose'+(o.cls?' '+o.cls:''));if(title)w.append(el('div','ct',title));const r=el('div','copts');opts.forEach((p,i)=>{const b=el('button','opt',typeof p=='string'?p:p.h);if(p.sub)b.append(el('small','',p.sub));b.onclick=()=>{snd.click();w.remove();res(i)};r.append(b)});w.append(r);UI.append(w)})}
+function choose(title,opts,o={}){return new Promise(res=>{const w=el('div','choose'+(o.cls?' '+o.cls:''));if(title)w.append(el('div','ct',title));const r=el('div','copts');opts.forEach((p,i)=>{const b=el('button','opt',typeof p=='string'?p:p.h);if(p.h&&p.sub)b.append(el('small','',p.sub));b.onclick=()=>{snd.click();w.remove();res(i)};r.append(b)});w.append(r);UI.append(w)})}
 function btn(txt,fn,css){const b=el('button','opt big',txt);if(css)b.style.cssText=css;b.onclick=()=>{snd.click();fn(b)};return b}
 // ---- dessin utilitaire
 const jit=(x,y)=>Math.sin(x*12.989+y*78.233)*1.4;
@@ -511,7 +520,7 @@ async function tween(o,k,to,ms){const a=o[k],t0=performance.now(),d=ms/K_.speed;
 const onKey=f=>{addEventListener('keydown',f,true);return()=>removeEventListener('keydown',f,true)};
 const eat=e=>{e.preventDefault();e.stopImmediatePropagation()};
 function ask(title,opts){return new Promise(res=>{const w=el('div','choose');if(title)w.append(el('div','ct',title));const r=el('div','copts');let off;const fin=i=>{off();w.remove();res(i)};
- opts.forEach((p,i)=>{const b=el('button','opt',p.h||p);if(p.ic)b.prepend(p.ic);b.onclick=()=>{snd.click();fin(i)};r.append(b)});w.append(r);UI.append(w);
+ opts.forEach((p,i)=>{const b=el('button','opt',typeof p=='string'?p:p.h);if(p.ic)b.prepend(p.ic);b.onclick=()=>{snd.click();fin(i)};r.append(b)});w.append(r);UI.append(w);
  off=onKey(e=>{const n=+e.key;if(n>=1&&n<=opts.length){eat(e);snd.click();fin(n-1)}});if(AUTO)setTimeout(()=>fin(Math.random()*opts.length|0),300)})}
 function pickVil(title,list){return new Promise(res=>{const hs=[],tl=el('div','ptitle',title);UI.append(tl);const fin=a=>{hs.forEach(h=>h.remove());tl.remove();res(a)};
  list.forEach(a=>{const h=el('button','hit',`<kbd>${a.label}</kbd>`);const w=Math.max(96,a.s*.78);Object.assign(h.style,{left:a.x-w/2+'px',top:a.gy-a.s*1.35+'px',width:w+'px',height:a.s*1.42+'px'});h.onmouseenter=()=>{a.pop=1;snd.tick()};h.onclick=()=>{snd.click();fin(a)};UI.append(h);hs.push(h)});if(AUTO)setTimeout(()=>fin(pick(list)),300)})}
@@ -589,7 +598,7 @@ async function a0(){await cut(()=>{Object.assign(SQ,{day:0,shop:0,bench:0,barr:0
  await cut(()=>{SC.bg=bgSalon;SC.sharp=1;SC.ext=null;SC.actors=[host(520,838,350)];cam(800,470,1.06,true)},600);emo(HO,'content');waltz(1);
  await say(HO,`Vous voilà ! Octave. L'hôtel est à moi, la soupe aussi.`);await say(HO,`Dimanche, la ville vote : réparer l'horloge, ou la laisser arrêtée. Un sujet passionnant. Personne n'en parle.`);
  await say(HO,`D'ici là, j'offre à dîner. Trois soirs. Mais mes convives ont des manies, et une manie assise à côté de la mauvaise manie, c'est une assiette au plafond.`);emo(HO,'joy');await say(HO,`On me dit que vous savez asseoir les gens. C'est un vrai métier. Quel est votre chapeau ?`);emo(HO,'content');
- const H=[['bowler','#24324f'],['cloche','#b8341f'],['cap','#1f7a5a'],['fedora','#8b6fc9']];const h=await ask('Votre chapeau',H.map(q=>({h:'',ic:headIcon(110,...q)})));ME={hat:H[h][0],col:H[h][1]};
+ const H=[['bowler','#24324f','Melon'],['cloche','#b8341f','Cloche'],['cap','#1f7a5a','Casquette'],['fedora','#8b6fc9','Feutre']];const h=await ask('Votre chapeau',H.map(q=>({h:q[2],ic:headIcon(110,q[0],q[1])})));ME={hat:H[h][0],col:H[h][1]};
  await cut(()=>{SC.bg=bgQuete;SC.actors=[];cam(800,450,1,true);QT.a=QT.b=0},500);waltz(0);
  await hote(`Avant la soupe, une tradition : la quête du dimanche. Deux plats. L'un pour réparer l'horloge, l'autre pour la laisser tranquille.`,{stay:1});
  for(const k of shuf(N1))for(let q=0;q<G[k].o;q++){QT.drop.push({x:(G[k].c<0?440:1160)+rnd(-40,40),s:G[k].c,t:0});await wait(170)}
@@ -674,6 +683,7 @@ async function aEnd(){await cut(()=>{SC.bg=bgSalon;SC.sharp=0;SC.actors=[];SC.ex
  const e=el('div','endb');e.append(btn('Rejouer',()=>location.reload()));if(EMB)e.append(btn('Menu',()=>window.parent.postMessage({type:'menu'},'*')));UI.append(e);window.__end=1}
 function startScreen(){SC.actors=[];SC.bg=bgSquare;SC.ext=()=>snowfall(170);cam(800,360,1.25,true);const s=el('div','start',`<h1>Huit heures dix</h1><p>Un dîner, trois soirs. 15 à 20 minutes, à la souris, au clavier ou au doigt.</p>`);s.append(btn('Entrer',()=>{audioInit();s.remove();run()}));UI.append(s)}
 if(EMB){const b=el('button','menub','Menu');b.onclick=e=>{e.stopPropagation();window.parent.postMessage({type:'menu'},'*')};ST.append(b)}
+if(Math.min(screen.width,screen.height)<700)ST.classList.add('mob');
 const mu=document.getElementById('mute');mu.onclick=e=>{e.stopPropagation();K_.muted=!K_.muted;mu.textContent=K_.muted?'🔇':'🔊'};
 EMO.flat={...EMO.neutral,flat:1};
 requestAnimationFrame(frame);fade(0,900);if(Q.get('s')){ME={hat:'bowler',col:'#24324f'};N2.length;[1,2,3].forEach(n=>{D.plans[n]=SOL[n];D.mine[n]=0});SOL[1]&&[1,2,3].forEach(n=>shift(SOL[n]));D.sus=['leonard','marius'];(async()=>{for(let i=+Q.get('s');i<9;i++)await [a0,a1,a2,a3,a4,a5,a6,a7,a8][i]();await aEnd()})()}else if(AUTO)run();else startScreen();
