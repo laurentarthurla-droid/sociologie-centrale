@@ -13,6 +13,7 @@ header{position:fixed;left:14px;right:14px;top:12px;display:flex;align-items:cen
 .fl{position:fixed;bottom:40px;width:54px;height:62px;font-size:34px;padding:0 0 6px;z-index:5;transition:opacity .3s}#prev{left:14px}#next{right:14px}
 .cin header,.cin .fl,.cin #card,.ouv header,.ouv .fl,.ouv #card{opacity:0;pointer-events:none}.cin header{transform:translateY(-30px)}.cin #card{transform:translate(-50%,40px)}
 #box{position:fixed;inset:0;z-index:10;visibility:hidden;background:#0b0b0c}#box.on{visibility:visible}#fr{position:absolute;left:0;top:0;border:0;background:#e9e9e9;transform-origin:0 0}
+#plein{position:fixed;right:10px;bottom:10px;z-index:12;font-size:15px;padding:6px 13px;opacity:.5}#plein:hover,#plein:focus-visible{opacity:1}body:not(.jeu) #plein{display:none}#plein[hidden]{display:none}
 #retour{position:fixed;left:10px;bottom:10px;z-index:12;font-size:15px;padding:6px 13px;opacity:.5}#retour:hover,#retour:focus-visible{opacity:1}body:not(.jeu) #retour,body:not(.jeu) #fin{display:none}
 #fin{position:fixed;left:10px;bottom:12px;z-index:13;background:#111;color:#fff;border-color:#fff;box-shadow:0 0 0 3px #111}
 #tc{position:fixed;inset:0;z-index:20;background:#0b0b0c;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;opacity:0;pointer-events:none;transition:opacity .4s;padding:20px}.noir #tc{opacity:1;pointer-events:auto}#tc small{font-size:20px;color:#bbb}#tc b{font:400 clamp(44px,9vw,110px)/1 Impact,"Arial Black",sans-serif}
@@ -28,9 +29,9 @@ body:not(.jeu) #toast{top:89%}
 <button id="prev" class="fl" aria-label="Chapitre précédent">‹</button><button id="next" class="fl" aria-label="Chapitre suivant">›</button>
 <section id="card" aria-live="polite"><div><small id="num"></small><h1 id="tit"></h1><p id="acc"></p><p id="phe" hidden>Phénomène : <b></b></p></div><button id="go"></button></section>
 <div id="box"><iframe id="fr" title="Chapitre" allow="autoplay; fullscreen"></iframe></div>
-<button id="retour" hidden>Menu</button><button id="fin" hidden>Chapitre terminé : retour à la rue</button>
+<button id="plein" class="fl2" aria-label="Plein écran" hidden>Plein écran</button><button id="retour" hidden>Menu</button><button id="fin" hidden>Chapitre terminé : retour à la rue</button>
 <div id="tc"><small></small><b></b></div><div id="toast"></div>
-<dialog id="opt"><h2>Options</h2><button id="son"></button><button id="pas"></button><button id="raz">Tout recommencer</button><p>La progression est gardée sur cet appareil. Si un chapitre bloque, ou si tu l'as déjà fini ailleurs, passe-le.</p><button id="ferm">Fermer</button></dialog>
+<dialog id="opt"><h2>Options</h2><button id="son"></button><button id="pas"></button><button id="pleino" hidden></button><button id="raz">Tout recommencer</button><p>La progression est gardée sur cet appareil. Si un chapitre bloque, ou si tu l'as déjà fini ailleurs, passe-le.</p><button id="ferm">Fermer</button></dialog>
 <script>// Extrait du moteur commun (ch-jeu4/src/core.js + engine.js) : persos, émotions, chapeaux.
 let g=null,T=0,mx=-1e4,my=0;const K_={speed:1,muted:false};
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
@@ -522,6 +523,11 @@ const up=e=>{if(!drag)return;const d=drag;drag=null;const near=x=>CH.reduce((b,c
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',()=>{if(drag){drag=null;go(sel)}});
 let wl=0;addEventListener('wheel',e=>{if(playing||busy||$('#opt').open)return;const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY,t=performance.now();if(Math.abs(d)<8||t-wl<330)return;wl=t;go(sel+Math.sign(d))},{passive:true});
 addEventListener('keydown',e=>{if(playing||busy||$('#opt').open)return;if(e.key=='ArrowRight')go(sel+1);else if(e.key=='ArrowLeft')go(sel-1);else if(e.key=='Home')go(0);else if(e.key=='End')go(N-1);else if((e.key=='Enter'||e.key==' ')&&!(e.target.closest&&e.target.closest('button')))enter();else return;audio();e.preventDefault()});
+// ---- plein écran (la page entière, chapitre en cadre compris ; masqué si le navigateur ne le permet pas, ex. iPhone)
+const DE=document.documentElement,FSE=()=>document.fullscreenElement||document.webkitFullscreenElement,CANFS=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled)&&!!(DE.requestFullscreen||DE.webkitRequestFullscreen);
+function fsLabel(){const t=FSE()?'Quitter le plein écran':'Plein écran';$('#plein').textContent=t;$('#pleino').textContent=t}
+function fsToggle(){try{if(FSE())(document.exitFullscreen||document.webkitExitFullscreen).call(document);else{const r=(DE.requestFullscreen||DE.webkitRequestFullscreen).call(DE);r&&r.catch&&r.catch(()=>{})}}catch(e){}}
+if(CANFS){$('#plein').hidden=false;$('#pleino').hidden=false;fsLabel();$('#plein').onclick=$('#pleino').onclick=()=>{audio();fsToggle()};['fullscreenchange','webkitfullscreenchange'].forEach(n=>document.addEventListener(n,()=>{fsLabel();try{dispatchEvent(new Event('resize'))}catch(e){}}))}
 // ---- options
 const OPT=$('#opt'),mute=()=>$('#son').textContent=K_.muted?'Son : coupé':'Son : activé';mute();
 $('#bopt').onclick=()=>{audio();const c=CH[nextIdx()];$('#pas').hidden=c.st!='ouvert';$('#pas').textContent='Passer le chapitre '+CH.indexOf(c);$('#raz').textContent='Tout recommencer';OPT.showModal()};
